@@ -1,139 +1,528 @@
-from xml.sax.saxutils import escape as E
-import math
+import os
 
-BG="#0a0c10"; PANEL="#0f131a"; AMBER="#ffb000"; CYAN="#5ef2d6"; RED="#ff4d5e"; DIM="#6b7685"; TXT="#d5dbe4"
-MONO="'SF Mono','JetBrains Mono',Menlo,Consolas,'Courier New',monospace"
+os.makedirs("assets", exist_ok=True)
 
-def wrap(w,h,body,defs=""):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{MONO}">\n<defs>{defs}</defs>\n{body}\n</svg>\n'
+# 16-bit SNES / GBA RPG Palette
+BG      = "#14151c"   # Deep cartridge dark
+PANEL   = "#1e202c"   # Dialogue box interior
+PANEL2  = "#292c3c"   # Recessed slot interior
+BORDER  = "#0b0c10"   # Outer pixel outline
+LIGHT   = "#4c526b"   # Bevel top-left highlight
+SHADE   = "#12131a"   # Bevel bottom-right shadow
+CREAM   = "#f2e8cf"   # Primary pixel text
+MUTED   = "#8b93af"   # Secondary pixel text
+GOLD    = "#f4b41b"   # Main quest / highlights
+GREEN   = "#38b764"   # Solo / XP / HP full
+CYAN    = "#41a6f6"   # Team / Mana / Data
+RED     = "#e43b44"   # Duo / Alerts / Doom
+PURPLE  = "#a95aec"   # Side quests / Secret
 
-GLOW='<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-GRID=f'<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity="0.035"/></pattern>'
+# Crisp 5x7 Pixel Bitmap Font (uppercase, digits, symbols)
+FONT = {
+    'A': ["01110","10001","10001","11111","10001","10001","10001"],
+    'B': ["11110","10001","10001","11110","10001","10001","11110"],
+    'C': ["01111","10000","10000","10000","10000","10000","01111"],
+    'D': ["11110","10001","10001","10001","10001","10001","11110"],
+    'E': ["11111","10000","10000","11110","10000","10000","11111"],
+    'F': ["11111","10000","10000","11110","10000","10000","10000"],
+    'G': ["01111","10000","10000","10111","10001","10001","01111"],
+    'H': ["10001","10001","10001","11111","10001","10001","10001"],
+    'I': ["11111","00100","00100","00100","00100","00100","11111"],
+    'J': ["00111","00010","00010","00010","10010","10010","01100"],
+    'K': ["10001","10010","10100","11000","10100","10010","10001"],
+    'L': ["10000","10000","10000","10000","10000","10000","11111"],
+    'M': ["10001","11011","10101","10101","10001","10001","10001"],
+    'N': ["10001","11001","10101","10011","10001","10001","10001"],
+    'O': ["01110","10001","10001","10001","10001","10001","01110"],
+    'P': ["11110","10001","10001","11110","10000","10000","10000"],
+    'Q': ["01110","10001","10001","10001","10101","10010","01101"],
+    'R': ["11110","10001","10001","11110","10100","10010","10001"],
+    'S': ["01111","10000","10000","01110","00001","00001","11110"],
+    'T': ["11111","00100","00100","00100","00100","00100","00100"],
+    'U': ["10001","10001","10001","10001","10001","10001","01110"],
+    'V': ["10001","10001","10001","10001","10001","01010","00100"],
+    'W': ["10001","10001","10001","10101","10101","11011","10001"],
+    'X': ["10001","10001","01010","00100","01010","10001","10001"],
+    'Y': ["10001","10001","01010","00100","00100","00100","00100"],
+    'Z': ["11111","00001","00010","00100","01000","10000","11111"],
+    '0': ["01110","10011","10101","10101","11001","10001","01110"],
+    '1': ["00100","01100","00100","00100","00100","00100","01110"],
+    '2': ["01110","10001","00001","00110","01000","10000","11111"],
+    '3': ["11110","00001","00001","01110","00001","00001","11110"],
+    '4': ["00010","00110","01010","10010","11111","00010","00010"],
+    '5': ["11111","10000","11110","00001","00001","10001","01110"],
+    '6': ["01110","10000","11110","10001","10001","10001","01110"],
+    '7': ["11111","00001","00010","00100","01000","01000","01000"],
+    '8': ["01110","10001","10001","01110","10001","10001","01110"],
+    '9': ["01110","10001","10001","01111","00001","00001","01110"],
+    ':': ["00000","00100","00100","00000","00100","00100","00000"],
+    '.': ["00000","00000","00000","00000","00000","00110","00110"],
+    ',': ["00000","00000","00000","00000","00000","00100","01000"],
+    '-': ["00000","00000","00000","11111","00000","00000","00000"],
+    '+': ["00000","00100","00100","11111","00100","00100","00000"],
+    '/': ["00001","00010","00010","00100","01000","01000","10000"],
+    '(': ["00010","00100","01000","01000","01000","00100","00010"],
+    ')': ["01000","00100","00010","00010","00010","00100","01000"],
+    '[': ["01110","01000","01000","01000","01000","01000","01110"],
+    ']': ["01110","00010","00010","00010","00010","00010","01110"],
+    '>': ["10000","01000","00100","00010","00100","01000","10000"],
+    '<': ["00010","00100","01000","10000","01000","00100","00010"],
+    '=': ["00000","00000","11111","00000","11111","00000","00000"],
+    '%': ["11001","11010","00100","00100","01011","10011","00000"],
+    '&': ["01100","10010","10100","01000","10101","10010","01101"],
+    '!': ["00100","00100","00100","00100","00100","00000","00100"],
+    '?': ["01110","10001","00010","00100","00100","00000","00100"],
+    '*': ["00000","00100","10101","01110","10101","00100","00000"],
+    '#': ["01010","11111","01010","01010","11111","01010","00000"],
+    '_': ["00000","00000","00000","00000","00000","00000","11111"],
+    '·': ["00000","00000","00000","00110","00110","00000","00000"],
+    ' ': ["00000","00000","00000","00000","00000","00000","00000"],
+}
+
+def px_text(text, x, y, scale=2, color=CREAM, shadow=None, align="left"):
+    text = text.upper()
+    char_w = 6 * scale
+    total_w = len(text) * char_w - scale if text else 0
+    if align == "center":
+        x = int(x - total_w // 2)
+    elif align == "right":
+        x = int(x - total_w)
+
+    out = []
+    def render_pass(ox, oy, fill):
+        rects = []
+        cx = ox
+        for ch in text:
+            glyph = FONT.get(ch, FONT[' '])
+            for r, row in enumerate(glyph):
+                c = 0
+                while c < 5:
+                    if row[c] == '1':
+                        run = 1
+                        while c + run < 5 and row[c + run] == '1':
+                            run += 1
+                        rects.append(f'<rect x="{cx + c*scale}" y="{oy + r*scale}" width="{run*scale}" height="{scale}"/>')
+                        c += run
+                    else:
+                        c += 1
+            cx += char_w
+        return f'<g fill="{fill}">' + "".join(rects) + '</g>'
+
+    if shadow:
+        out.append(render_pass(x + scale, y + scale, shadow))
+    out.append(render_pass(x, y, color))
+    return "".join(out)
+
+def px_sprite(rows, palette, x, y, scale=4):
+    rects = []
+    for r, row in enumerate(rows):
+        c = 0
+        while c < len(row):
+            ch = row[c]
+            if ch != '.' and ch in palette:
+                run = 1
+                while c + run < len(row) and row[c + run] == ch:
+                    run += 1
+                rects.append(f'<rect x="{x + c*scale}" y="{y + r*scale}" width="{run*scale}" height="{scale}" fill="{palette[ch]}"/>')
+                c += run
+            else:
+                c += 1
+    return "".join(rects)
+
+def rpg_box(x, y, w, h, accent=GOLD, fill=PANEL):
+    # Stepped pixel-corner SNES/GBA window frame (no border-radius)
+    p = 4
+    s = [
+        # Hard drop shadow
+        f'<rect x="{x+p}" y="{y+p}" width="{w}" height="{h}" fill="{BORDER}"/>',
+        # Outer dark border
+        f'<rect x="{x+p}" y="{y}" width="{w-2*p}" height="{h}" fill="{BORDER}"/>',
+        f'<rect x="{x}" y="{y+p}" width="{w}" height="{h-2*p}" fill="{BORDER}"/>',
+        # Bevel highlight (top/left) & shade (bottom/right)
+        f'<rect x="{x+p}" y="{y+p}" width="{w-2*p}" height="{h-2*p}" fill="{LIGHT}"/>',
+        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-3*p}" height="{h-3*p}" fill="{SHADE}"/>',
+        # Main window interior
+        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-4*p}" height="{h-4*p}" fill="{fill}"/>',
+        # Top accent trim bar
+        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-4*p}" height="{p}" fill="{accent}"/>',
+        # Corner rivets
+        f'<rect x="{x+3*p}" y="{y+4*p}" width="{p}" height="{p}" fill="{accent}"/>',
+        f'<rect x="{x+w-4*p}" y="{y+4*p}" width="{p}" height="{p}" fill="{accent}"/>',
+        f'<rect x="{x+3*p}" y="{y+h-4*p}" width="{p}" height="{p}" fill="{LIGHT}"/>',
+        f'<rect x="{x+w-4*p}" y="{y+h-4*p}" width="{p}" height="{p}" fill="{LIGHT}"/>',
+    ]
+    return "".join(s)
+
+def pixel_divider(x, y, w):
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="2" fill="{BORDER}"/>'
+        f'<rect x="{x}" y="{y+2}" width="{w}" height="2" fill="{LIGHT}"/>'
+    )
+
+def wrap(w, h, body):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+        f'viewBox="0 0 {w} {h}" shape-rendering="crispEdges">\n{body}\n</svg>\n'
+    )
+
+# Pixel Art Sprites (12x12)
+SPRITE_GLOBE = [
+    "....CCCC....",
+    "..CCGGGGCC..",
+    ".CGGGGCCGGC.",
+    ".CGGCCCCGGC.",
+    "CCGGCCCCGGCC",
+    "CCGGGGGGGGCC",
+    "CCGGGGGGGGCC",
+    "CCGGCCGGGGCC",
+    ".CGGCCCGGGC.",
+    ".CGGGGGGGGC.",
+    "..CCGGGGCC..",
+    "....CCCC....",
+]
+
+SPRITE_DOOM = [
+    "...RRRRRR...",
+    "..RRRRRRRR..",
+    ".RRRRRRRRRR.",
+    ".RRWWWRRWWR.",
+    "RRRWGWRRWGWR",
+    "RRRRRRRRRRRR",
+    "RRRRRRRRRRRR",
+    "RRWWWWWWWWRR",
+    "RRW.W.W.W.RR",
+    ".RRRRRRRRRR.",
+    "..RR.RR.RR..",
+    ".RR..RR..RR.",
+]
+
+SPRITE_REEL = [
+    ".WWWWWWWWWW.",
+    "WBBWWBBWWBBW",
+    "WWWWWWWWWWWW",
+    "CCCCCCCCCCCC",
+    "C..........C",
+    "C...GGGG...C",
+    "C...GGGGG..C",
+    "C...GGGG...C",
+    "C..........C",
+    "C..........C",
+    "CCCCCCCCCCCC",
+    "............",
+]
+
+SPRITE_HEART = [
+    ".RR..RR.....",
+    "RRRRRRRR....",
+    "RWRRRRRR....",
+    "RRRRRRRR....",
+    ".RRRRRR.....",
+    "..RRRR......",
+    "...RR.......",
+    "............",
+    "GGGGGGGGGG..",
+    "G..G..G..G..",
+    "GGGGGGGGGG..",
+    "............",
+]
+
+SPRITE_BOT = [
+    ".....YY.....",
+    ".....YY.....",
+    "..CCCCCCCC..",
+    ".CCCCCCCCCC.",
+    ".CCWWCCWWCC.",
+    ".CCBBCCBBCC.",
+    ".CCCCCCCCCC.",
+    ".CCRRRRRRCC.",
+    "..CCCCCCCC..",
+    "...CC..CC...",
+    "..CCC..CCC..",
+    "............",
+]
+
+SPRITE_ARCADE = [
+    "..PPPPPPPP..",
+    ".PPPPPPPPPP.",
+    ".PPBBBBBBPP.",
+    ".PPBGGGG BPP.".replace(" ",""),
+    ".PPBGGGG BPP.".replace(" ",""),
+    ".PPBBBBBBPP.",
+    ".PPPPPPPPPP.",
+    "PPPPYYRRPPPP",
+    "PPPPPPPPPPPP",
+    ".PPPPPPPPPP.",
+    ".PPPPPPPPPP.",
+    ".PPPP..PPPP.",
+]
+
+SPRITE_CHIP = [
+    "..Y..Y..Y...",
+    "..Y..Y..Y...",
+    ".CCCCCCCCCC.",
+    "YCCCCCCCCCCY",
+    ".CCGGGGGGCC.",
+    "YCCGGGGGGCCY",
+    ".CCGGGGGGCC.",
+    "YCCGGGGGGCCY",
+    ".CCCCCCCCCC.",
+    "..Y..Y..Y...",
+    "..Y..Y..Y...",
+    "............",
+]
+
+SPRITE_LAPTOP = [
+    "..CCCCCCCC..",
+    ".CBBBBBBBBBC",
+    ".CBGGGGGGGBC",
+    ".CBG....GGBC",
+    ".CBGGGGGGGBC",
+    ".CBBBBBBBBBC",
+    "..CCCCCCCC..",
+    "WWWWWWWWWWWW",
+    "WYYYY..WWWW.",
+    "WWWWWWWWWWWW",
+    "............",
+    "............",
+]
+
+SPRITE_GPU = [
+    "GGGGGGGGGGGG",
+    "GCCCCCCCCCCG",
+    "GCBBBCBBBCBG",
+    "GCBGBCBGBCBG",
+    "GCBBBCBBBCBG",
+    "GCCCCCCCCCCG",
+    "GGGGGGGGGGGG",
+    "..YY.YY.YY..",
+    "............",
+    "............",
+    "............",
+    "............",
+]
+
+PAL_BASE = {
+    'R': RED, 'G': GREEN, 'B': "#11131c", 'C': CYAN,
+    'W': CREAM, 'Y': GOLD, 'P': PURPLE
+}
 
 # ---------------- HERO ----------------
 def hero():
-    W,H=1000,320
-    defs=GLOW+GRID+f'''
-<linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{AMBER}" stop-opacity="0"/><stop offset="0.5" stop-color="{AMBER}" stop-opacity="0.09"/><stop offset="1" stop-color="{AMBER}" stop-opacity="0"/></linearGradient>
-<clipPath id="t1"><rect x="60" y="202" width="0" height="22"><animate attributeName="width" from="0" to="640" dur="2.2s" begin="0.4s" fill="freeze"/></rect></clipPath>
-<clipPath id="t2"><rect x="60" y="226" width="0" height="22"><animate attributeName="width" from="0" to="640" dur="2.2s" begin="2.6s" fill="freeze"/></rect></clipPath>
-<clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="14"/></clipPath>'''
-    b=f'<g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="{BG}"/><rect width="{W}" height="{H}" fill="url(#grid)"/>'
-    # top bar
-    b+=f'<text x="60" y="40" font-size="12" fill="{DIM}" letter-spacing="2">SHASHANK.SAV  ·  SLOT 01  ·  AUTOSAVE ON</text>'
-    b+=f'<circle cx="{W-150}" cy="36" r="4" fill="{RED}"><animate attributeName="opacity" values="1;0.15;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="{W-140}" y="40" font-size="12" fill="{RED}" letter-spacing="2">REC</text>'
-    b+=f'<line x1="60" y1="54" x2="{W-60}" y2="54" stroke="{DIM}" stroke-opacity="0.35"/>'
-    # title
-    b+=f'<text x="60" y="124" font-size="70" font-weight="800" fill="{AMBER}" filter="url(#glow)" letter-spacing="2">SHASHANK</text>'
-    b+=f'<text x="60" y="190" font-size="70" font-weight="800" fill="none" stroke="{AMBER}" stroke-width="1.6" letter-spacing="2">KONTIKAL<animate attributeName="stroke-opacity" values="1;0.55;1" dur="4s" repeatCount="indefinite"/></text>'
-    b+=f'<rect x="{60+8*2+8*42+14}" y="140" width="16" height="50" fill="{AMBER}"><animate attributeName="opacity" values="1;0" dur="0.9s" calcMode="discrete" repeatCount="indefinite"/></rect>'
-    # typed lines
-    b+=f'<g clip-path="url(#t1)"><text x="60" y="218" font-size="14" fill="{CYAN}">&gt; physics-informed ML · reinforcement learning · human-in-the-loop AI</text></g>'
-    b+=f'<g clip-path="url(#t2)"><text x="60" y="242" font-size="14" fill="{TXT}">&gt; B.E. CSE (AI &amp; DS) · Bengaluru · open to collabs &amp; internships</text></g>'
-    # radar
-    cx,cy,r=830,140,78
-    b+=f'<g><circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{CYAN}" stroke-opacity="0.5"/>'
-    for k in (0.66,0.33):
-        b+=f'<circle cx="{cx}" cy="{cy}" r="{r*k}" fill="none" stroke="{CYAN}" stroke-opacity="0.22"/>'
-    b+=f'<line x1="{cx-r}" y1="{cy}" x2="{cx+r}" y2="{cy}" stroke="{CYAN}" stroke-opacity="0.22"/><line x1="{cx}" y1="{cy-r}" x2="{cx}" y2="{cy+r}" stroke="{CYAN}" stroke-opacity="0.22"/>'
-    b+=f'<g><path d="M{cx} {cy} L{cx+r} {cy} A{r} {r} 0 0 0 {cx+r*math.cos(-0.6):.1f} {cy+r*math.sin(-0.6):.1f} Z" fill="{CYAN}" fill-opacity="0.18"/><line x1="{cx}" y1="{cy}" x2="{cx+r}" y2="{cy}" stroke="{CYAN}" stroke-width="1.5"/><animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="6s" repeatCount="indefinite"/></g>'
-    pts=[(0.2,0.3),(0.55,2.1),(0.8,0.9),(0.35,4.0),(0.7,5.3),(0.9,3.3),(0.15,5.8),(0.6,3.2),(0.45,1.2),(0.85,4.6),(0.3,2.9)]
-    for i,(rr,a) in enumerate(pts):
-        x=cx+r*rr*math.cos(a); y=cy+r*rr*math.sin(a)
-        b+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{AMBER}"><animate attributeName="r" values="2;5;2" dur="3s" begin="{i*0.27:.2f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.3;1" dur="3s" begin="{i*0.27:.2f}s" repeatCount="indefinite"/></circle>'
-    b+=f'<text x="{cx}" y="{cy+r+22}" font-size="10" fill="{DIM}" text-anchor="middle" letter-spacing="1.5">12.97°N 77.59°E · 11 STATIONS</text></g>'
-    # stat chips
-    chips=[("−38.2%","MAE vs baseline",AMBER),("8.09 ms","per step · CPU",CYAN),("32","releases shipped",AMBER),("42 ★","AttendMate 2.0",CYAN)]
-    for i,(big,small,c) in enumerate(chips):
-        x=60+i*225
-        b+=f'<rect x="{x}" y="264" width="205" height="40" rx="6" fill="{PANEL}" stroke="{c}" stroke-opacity="0.45"/>'
-        b+=f'<text x="{x+14}" y="290" font-size="18" font-weight="700" fill="{c}">{E(big)}</text><text x="{x+14+len(big)*11+10}" y="289" font-size="10.5" fill="{DIM}">{E(small)}</text>'
-    # scan band + frame
-    b+=f'<rect x="0" y="-60" width="{W}" height="60" fill="url(#band)"><animateTransform attributeName="transform" type="translate" from="0 0" to="0 {H+60}" dur="5s" repeatCount="indefinite"/></rect></g>'
-    b+=f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="{AMBER}" stroke-opacity="0.4"/>'
-    return wrap(W,H,b,defs)
+    W, H = 1000, 324
+    b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    # Subtle pixel dither checkerboard background
+    for y in range(0, H, 16):
+        for x in range((y // 16 % 2) * 16, W, 32):
+            b.append(f'<rect x="{x}" y="{y}" width="8" height="8" fill="#181a24"/>')
+
+    b.append(rpg_box(8, 8, W - 20, H - 20, accent=GOLD, fill=PANEL))
+
+    # Top Save Slot Status Bar
+    b.append(px_text("SAVE FILE 01 // SHASHANK.SAV", 36, 30, scale=2, color=MUTED))
+    # Blinking pixel heart + LVL badge
+    b.append(f'<g><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/>')
+    b.append(px_sprite(["RR.RR","RRRRR","RRRRR",".RRR.","..R.."], {'R': RED}, W - 245, 28, scale=3))
+    b.append('</g>')
+    b.append(px_text("LVL 03/04  CSE-AI&DS", W - 36, 30, scale=2, color=GREEN, align="right"))
+    b.append(pixel_divider(32, 54, W - 68))
+
+    # Big Pixel Title with Hard Block Shadow
+    b.append(px_text("SHASHANK", 36, 72, scale=8, color=GOLD, shadow=BORDER))
+    b.append(px_text("KONTIKAL", 36, 140, scale=8, color=CREAM, shadow=BORDER))
+
+    # Blinking RPG Cursor Block next to name
+    b.append(f'<rect x="530" y="140" width="24" height="56" fill="{GOLD}">'
+             f'<animate attributeName="opacity" values="1;0" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+
+    # Subtitle & Lore Hook
+    b.append(px_text("> PHYSICS-INFORMED ML · RL AGENTS · HUMAN-IN-THE-LOOP AI", 36, 214, scale=2, color=CYAN))
+    b.append(px_text("> BENGALURU, INDIA · WORLD-BUILDING & OBSESSIVE DETAIL", 36, 236, scale=2, color=MUTED))
+
+    # Right-side 16-bit Minimap Radar Box
+    mx, my, mw, mh = 710, 68, 250, 180
+    b.append(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" fill="{PANEL2}" stroke="{BORDER}" stroke-width="4"/>')
+    for gx in range(mx + 25, mx + mw, 25):
+        b.append(f'<rect x="{gx}" y="{my+4}" width="2" height="{mh-8}" fill="#222536"/>')
+    for gy in range(my + 25, my + mh, 25):
+        b.append(f'<rect x="{mx+4}" y="{gy}" width="{mw-8}" height="2" fill="#222536"/>')
+    b.append(px_text("BLR SECTOR MAP", mx + mw // 2, my + 12, scale=2, color=GOLD, align="center"))
+    # Pixel station nodes
+    stations = [(745,115,GREEN),(790,145,GOLD),(845,105,CYAN),(890,165,RED),(815,190,GREEN),(925,125,GOLD),(760,185,CYAN)]
+    for i, (sx, sy, sc) in enumerate(stations):
+        b.append(f'<rect x="{sx}" y="{sy}" width="8" height="8" fill="{sc}">'
+                 f'<animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="{i*0.2}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    # Wind vector pixel arrows
+    b.append(px_text("WIND 245 DEG", mx + mw // 2, my + mh - 24, scale=2, color=CYAN, align="center"))
+
+    # Bottom 4 RPG Stat Chips
+    chips = [
+        ("-38.2%", "MAE DROP", GOLD),
+        ("8.09MS", "CPU STEP", CYAN),
+        ("32 REL", "SHIPPED", GREEN),
+        ("42 STAR", "ATTENDMATE", RED),
+    ]
+    for i, (val, lbl, col) in enumerate(chips):
+        cx = 36 + i * 234
+        cy = 262
+        b.append(f'<rect x="{cx}" y="{cy}" width="220" height="34" fill="{PANEL2}"/>')
+        b.append(f'<rect x="{cx}" y="{cy}" width="6" height="34" fill="{col}"/>')
+        b.append(px_text(val, cx + 16, cy + 10, scale=2, color=col))
+        b.append(px_text(lbl, cx + 210, cy + 10, scale=2, color=MUTED, align="right"))
+
+    return wrap(W, H, "".join(b))
 
 # ---------------- QUEST CARD ----------------
-def card(num,kind,title,lines,stat,sub,tags,color,w=490,h=236):
-    defs=f'<clipPath id="f"><rect width="{w}" height="{h}" rx="12"/></clipPath>'
-    b=f'<rect width="{w}" height="{h}" rx="12" fill="{PANEL}"/><rect width="{w}" height="{h}" rx="12" fill="{BG}" opacity="0.0"/>'
-    b+=f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="none" stroke="{color}" stroke-opacity="0.25"/>'
-    b+=f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="none" stroke="{color}" stroke-width="1.6" stroke-dasharray="46 {int(2*(w+h))}" ><animate attributeName="stroke-dashoffset" from="0" to="-{int(2*(w+h))+46}" dur="7s" repeatCount="indefinite"/></rect>'
-    b+=f'<text x="22" y="34" font-size="11" fill="{DIM}" letter-spacing="2">{E(num)}</text>'
-    kw=len(kind)*7.4+22
-    b+=f'<rect x="{w-22-kw}" y="19" width="{kw}" height="22" rx="11" fill="{color}" fill-opacity="0.13" stroke="{color}" stroke-opacity="0.6"/><text x="{w-22-kw/2}" y="34" font-size="10.5" fill="{color}" text-anchor="middle" letter-spacing="1.5">{E(kind)}</text>'
-    b+=f'<text x="22" y="72" font-size="25" font-weight="800" fill="{color}" letter-spacing="1">{E(title)}</text>'
-    for i,l in enumerate(lines):
-        b+=f'<text x="22" y="{102+i*19}" font-size="12.5" fill="{TXT}">{E(l)}</text>'
-    yb=h-58
-    b+=f'<line x1="22" y1="{yb}" x2="{w-22}" y2="{yb}" stroke="{DIM}" stroke-opacity="0.3" stroke-dasharray="3 4"/>'
-    b+=f'<text x="22" y="{h-27}" font-size="21" font-weight="800" fill="{color}">{E(stat)}</text>'
-    b+=f'<text x="22" y="{h-12}" font-size="10.5" fill="{DIM}">{E(sub)}</text>'
-    b+=f'<text x="{w-22}" y="{h-14}" font-size="10.5" fill="{DIM}" text-anchor="end" letter-spacing="1">{E(tags)}</text>'
-    return wrap(w,h,b,defs)
+def card(num, kind, title, lines, stat, sub, tags, color, sprite, w=490, h=236):
+    b = [f'<rect width="{w}" height="{h}" fill="{BG}"/>']
+    b.append(rpg_box(4, 4, w - 12, h - 12, accent=color, fill=PANEL))
+
+    # Quest header & badge
+    b.append(px_text(num, 26, 26, scale=2, color=MUTED))
+    bw = len(kind) * 12 + 20
+    bx = w - 28 - bw
+    b.append(f'<rect x="{bx}" y="20" width="{bw}" height="24" fill="{PANEL2}"/>')
+    b.append(f'<rect x="{bx}" y="20" width="4" height="24" fill="{color}"/>')
+    b.append(px_text(kind, bx + bw // 2 + 2, 26, scale=2, color=color, align="center"))
+
+    # Pixel Sprite Icon + Title
+    b.append(f'<rect x="26" y="54" width="56" height="56" fill="{PANEL2}"/>')
+    b.append(px_sprite(sprite, PAL_BASE, 30, 58, scale=4))
+    b.append(px_text(title, 96, 66, scale=4, color=color, shadow=BORDER))
+
+    # Description lines
+    for i, line in enumerate(lines):
+        b.append(px_text(line, 26, 122 + i * 18, scale=2, color=CREAM))
+
+    # Bottom loot/metric bar
+    yb = h - 54
+    b.append(pixel_divider(24, yb, w - 52))
+    b.append(px_text(stat, 26, h - 38, scale=2, color=color))
+    b.append(px_text(sub, 26, h - 20, scale=2, color=MUTED))
+    b.append(px_text(tags, w - 28, h - 28, scale=2, color=MUTED, align="right"))
+
+    return wrap(w, h, "".join(b))
 
 # ---------------- LOADOUT ----------------
 def loadout():
-    W,H=1000,250
-    defs=GLOW+GRID
-    b=f'<rect width="{W}" height="{H}" rx="14" fill="{BG}"/><rect width="{W}" height="{H}" rx="14" fill="url(#grid)"/><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="{DIM}" stroke-opacity="0.35"/>'
-    def node(x,tag,name,c,specs,role):
-        s=f'<rect x="{x}" y="26" width="420" height="198" rx="10" fill="{PANEL}" stroke="{c}" stroke-opacity="0.5"/>'
-        s+=f'<text x="{x+20}" y="54" font-size="11" fill="{c}" letter-spacing="2">{tag}</text>'
-        s+=f'<circle cx="{x+396}" cy="50" r="4" fill="{c}"><animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/></circle>'
-        s+=f'<text x="{x+20}" y="84" font-size="19" font-weight="800" fill="{TXT}">{E(name)}</text>'
-        for i,(k,v,frac) in enumerate(specs):
-            y=108+i*24
-            s+=f'<text x="{x+20}" y="{y+9}" font-size="11" fill="{DIM}">{k}</text><text x="{x+82}" y="{y+9}" font-size="11.5" fill="{TXT}">{E(v)}</text>'
-            s+=f'<rect x="{x+250}" y="{y}" width="150" height="9" rx="4" fill="#1a2029"/><rect x="{x+250}" y="{y}" width="0" height="9" rx="4" fill="{c}"><animate attributeName="width" from="0" to="{150*frac:.0f}" dur="1.4s" begin="{0.2+i*0.2}s" fill="freeze"/></rect>'
-        for i,l in enumerate(role):
-            s+=f'<text x="{x+20}" y="{190+i*16}" font-size="11" fill="{c}" fill-opacity="0.9">{E(l)}</text>'
-        return s
-    b+=node(30,"NODE_01 // FORGE","MacBook Pro 14″ · M1 Pro",AMBER,[("MEM","32 GB unified",1.0),("SSD","512 GB",0.25),("GPU","Apple MPS",0.55)],["› PyTorch MPS prototyping · Flutter / Android","› FastAPI + Next.js · UI polish"])
-    b+=node(550,"NODE_02 // CUDA","Legion Y740 · RTX 2070",CYAN,[("RAM","32 GB",1.0),("SSD","2 TB",1.0),("VRAM","8 GB",0.4)],["› CUDA training · Recurrent PPO runs","› computer vision · Windows / WSL + Docker"])
-    # link
-    b+=f'<line x1="450" y1="125" x2="550" y2="125" stroke="{DIM}" stroke-width="1.5" stroke-dasharray="5 5"><animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1s" repeatCount="indefinite"/></line>'
-    b+=f'<text x="500" y="112" font-size="9.5" fill="{DIM}" text-anchor="middle" letter-spacing="1">SYNC</text><text x="500" y="146" font-size="9.5" fill="{DIM}" text-anchor="middle">mac / win</text>'
-    return wrap(W,H,b,defs)
+    W, H = 1000, 268
+    b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    b.append(rpg_box(6, 6, W - 16, H - 16, accent=CYAN, fill=PANEL))
+
+    def node(x, tag, name, c, sprite, specs, role):
+        s = [
+            f'<rect x="{x}" y="24" width="430" height="216" fill="{PANEL2}"/>',
+            f'<rect x="{x}" y="24" width="430" height="6" fill="{c}"/>',
+            px_sprite(sprite, PAL_BASE, x + 16, 40, scale=3),
+            px_text(tag, x + 64, 42, scale=2, color=c),
+            px_text(name, x + 64, 62, scale=2, color=CREAM),
+        ]
+        # Blinking status LED
+        s.append(f'<rect x="{x+404}" y="42" width="10" height="10" fill="{c}">'
+                 f'<animate attributeName="opacity" values="1;0.2;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+
+        for i, (k, v, blocks) in enumerate(specs):
+            y = 94 + i * 28
+            s.append(px_text(k, x + 16, y + 3, scale=2, color=MUTED))
+            s.append(px_text(v, x + 78, y + 3, scale=2, color=CREAM))
+            # Segmented 10-block RPG stat bar
+            for blk in range(10):
+                bx = x + 260 + blk * 15
+                fill_blk = c if blk < blocks else "#181a24"
+                s.append(f'<rect x="{bx}" y="{y}" width="11" height="16" fill="{fill_blk}"/>')
+
+        s.append(pixel_divider(x + 16, 182, 398))
+        for i, line in enumerate(role):
+            s.append(px_text(line, x + 16, 194 + i * 18, scale=2, color=c))
+        return "".join(s)
+
+    b.append(node(
+        26, "SLOT 01 // FORGE", "MACBOOK PRO 14 M1 PRO", GOLD, SPRITE_LAPTOP,
+        [("MEM", "32GB UNIFIED", 10), ("SSD", "512GB NVME", 4), ("GPU", "APPLE MPS", 6)],
+        ["> PYTORCH MPS · FLUTTER / ANDROID", "> FASTAPI + NEXT.JS · UI CRAFT"]
+    ))
+
+    # Animated pixel data transfer packets between nodes
+    for idx in range(3):
+        py = 115 + idx * 16
+        b.append(f'<rect x="466" y="{py}" width="12" height="6" fill="{GOLD if idx%2==0 else CYAN}">'
+                 f'<animate attributeName="x" values="466;522;466" dur="{1.2+idx*0.3}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    b.append(px_text("SYNC", 500, 92, scale=2, color=MUTED, align="center"))
+
+    b.append(node(
+        544, "SLOT 02 // CUDA", "LEGION Y740 RTX 2070", CYAN, SPRITE_GPU,
+        [("RAM", "32GB DDR4", 10), ("SSD", "2TB NVME", 10), ("VRAM", "8GB GDDR6", 7)],
+        ["> CUDA TRAINING · RECURRENT PPO", "> CV MODELS · WIN/WSL + DOCKER"]
+    ))
+
+    return wrap(W, H, "".join(b))
 
 # ---------------- FOOTER ----------------
 def footer():
-    W,H=1000,130
-    defs=GLOW+GRID
-    b=f'<rect width="{W}" height="{H}" rx="14" fill="{BG}"/><rect width="{W}" height="{H}" rx="14" fill="url(#grid)"/><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="{AMBER}" stroke-opacity="0.4"/>'
-    b+=f'<text x="{W/2}" y="62" font-size="30" font-weight="800" fill="{AMBER}" text-anchor="middle" filter="url(#glow)" letter-spacing="6">PRESS START TO COLLABORATE<animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/></text>'
-    b+=f'<text x="{W/2}" y="92" font-size="12" fill="{DIM}" text-anchor="middle" letter-spacing="2">PLAYER 2 SLOT: OPEN  ·  INTERNSHIPS · BUILDS · WEIRD IDEAS</text>'
-    b+=f'<text x="{W/2}" y="115" font-size="10" fill="{RED}" fill-opacity="0.8" text-anchor="middle" letter-spacing="2">PSST. TYPE  IDKFA  FOR ALL KEYS</text>'
-    return wrap(W,H,b,defs)
+    W, H = 1000, 144
+    b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    b.append(rpg_box(6, 6, W - 16, H - 16, accent=GOLD, fill=PANEL))
 
-open("assets/hero.svg","w").write(hero())
-open("assets/loadout.svg","w").write(loadout())
-open("assets/footer.svg","w").write(footer())
+    # Blinking 16-bit Insert Coin / Press Start prompt
+    b.append(f'<g><animate attributeName="opacity" values="1;0.15;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>')
+    b.append(px_text("PRESS START TO COLLABORATE", W // 2, 34, scale=4, color=GOLD, shadow=BORDER, align="center"))
+    b.append('</g>')
 
-cards=[
- ("aerograph","QUEST 01 · MAIN STORY","SOLO","AEROGRAPH",
-  ["Physics-informed spatio-temporal GNN (WindSTGNN) in pure","PyTorch. Live OpenAQ v3 + Open-Meteo ingestion, FastAPI","backend and a MapLibre 3D WebGL UI. Built end to end.","Beats temporal-only baselines across 11 Bengaluru stations."],
-  "−38.2% MAE","7.82 vs 12.65 µg/m³  ·  R² = 0.879","PYTORCH · FASTAPI · MAPLIBRE",AMBER,980,222),
- ("idkfa","QUEST 02","TEAM","IDKFA",
-  ["EgoMap-Landmark Recurrent Policy (1.9M params),","trained with custom truncated-BPTT Recurrent PPO","over 2.5M steps on ViZDoom."],
-  "8.09 ms/step","single-thread CPU inference","PYTORCH · RL · VIZDOOM",CYAN,490,222),
- ("splic","QUEST 03","TEAM","SPLIC STUDIO",
-  ["Indic short-form auto-editor. Sarvam Saaras v4 Romanized","STT, Sarvam-105B director cuts, local U2Net sticker","background removal, in-browser WebCodecs MP4 export."],
-  "HW-ACCEL EXPORT","WebCodecs MP4, in the browser","SARVAM · U2NET · WEBCODECS",CYAN,490,222),
- ("attendmate","QUEST 04","DUO","ATTENDMATE 2.0",
-  ["Offline-first Flutter attendance + bunk calculator.","25 m Google Maps geofencing, Google/device calendar","sync, SQLite storage. Co-built with a friend."],
-  "42 ★  ·  32 releases","shipped on GitHub","FLUTTER · SQLITE · MAPS",RED,490,222),
- ("kelsa","QUEST 05","SOLO","KELSA.AI",
-  ["Self-hosted career copilot for students: tracks skills,","applications, resume feedback and advisor chats.","Local JSON storage, isolated per-user sessions."],
-  "SELF-HOSTED","local-first, automation-friendly","FASTAPI · PYTHON",AMBER,490,222),
- ("whyfi","QUEST 06","SOLO","WHY.FI",
-  ["Webcam emotion-mimic arcade game: match the target","facial expression live, scored in real time via MediaPipe.","Pixel-art UI, WebSocket-driven FastAPI backend."],
-  "REAL-TIME","MediaPipe face scoring","FASTAPI · REACT · MEDIAPIPE",AMBER,490,222),
+    b.append(px_text("PLAYER 2 SLOT: OPEN · INTERNSHIPS · BUILDS · WEIRD IDEAS", W // 2, 78, scale=2, color=CREAM, align="center"))
+    b.append(px_text("CHEAT CODE: TYPE IDKFA FOR ALL KEYS", W // 2, 104, scale=2, color=RED, align="center"))
+
+    return wrap(W, H, "".join(b))
+
+# Generate all assets
+open("assets/hero.svg", "w").write(hero())
+open("assets/loadout.svg", "w").write(loadout())
+open("assets/footer.svg", "w").write(footer())
+
+cards = [
+    ("aerograph", "QUEST 01 · MAIN STORY", "SOLO", "AEROGRAPH",
+     ["PHYSICS-INFORMED SPATIO-TEMPORAL GNN (WINDSTGNN) IN PURE PYTORCH.",
+      "LIVE OPENAQ V3 + OPEN-METEO INGESTION, FASTAPI + MAPLIBRE 3D UI.",
+      "OUTPERFORMS TEMPORAL BASELINES ACROSS 11 BENGALURU STATIONS."],
+     "-38.2% MAE", "7.82 VS 12.65 UG/M3 · R2=0.879", "PYTORCH · FASTAPI · MAPLIBRE", GOLD, SPRITE_GLOBE, 980, 228),
+
+    ("idkfa", "QUEST 02", "TEAM", "IDKFA",
+     ["1.9M-PARAM EGOMAP-LANDMARK RECURRENT POLICY.",
+      "CUSTOM TRUNCATED-BPTT PPO OVER 2.5M STEPS",
+      "ON VIZDOOM WITH 16-SLOT LANDMARK MEMORY."],
+     "8.09 MS/STEP", "SINGLE-THREAD CPU", "PYTORCH · RL · DOOM", CYAN, SPRITE_DOOM, 490, 236),
+
+    ("splic", "QUEST 03", "TEAM", "SPLIC STUDIO",
+     ["INDIC SHORT-FORM AUTO-EDITOR WITH SARVAM",
+      "SAARAS V4 STT, SARVAM-105B CUTS, U2NET",
+      "STICKERS & IN-BROWSER WEBCODECS EXPORT."],
+     "WEBCODECS MP4", "IN-BROWSER RENDER", "NEXT.JS · SARVAM · ONNX", CYAN, SPRITE_REEL, 490, 236),
+
+    ("attendmate", "QUEST 04", "DUO", "ATTENDMATE 2.0",
+     ["OFFLINE-FIRST FLUTTER ATTENDANCE & BUNK",
+      "ENGINE WITH 25M GEOFENCING, CALENDAR SYNC",
+      "& SQLITE BACKUPS. CO-BUILT WITH A FRIEND."],
+     "42 STARS · 32 REL", "SHIPPED ON GITHUB", "FLUTTER · SQLITE · MAPS", RED, SPRITE_HEART, 490, 236),
+
+    ("kelsa", "QUEST 05", "SOLO", "KELSA.AI",
+     ["SELF-HOSTED CAREER COPILOT FOR STUDENTS:",
+      "TRACKS SKILLS, APPLICATIONS & RESUME",
+      "CRITIQUES WITH ISOLATED LOCAL SESSIONS."],
+     "SELF-HOSTED", "LOCAL-FIRST JSON", "FASTAPI · PYTHON", GREEN, SPRITE_BOT, 490, 236),
+
+    ("whyfi", "QUEST 06", "SOLO", "WHY.FI",
+     ["WEBCAM EMOTION-MIMIC ARCADE GAME: MATCH",
+      "TARGET EXPRESSIONS LIVE VIA MEDIAPIPE",
+      "OVER LOW-LATENCY FASTAPI WEBSOCKETS."],
+     "REAL-TIME CV", "MEDIAPIPE SCORING", "FASTAPI · REACT · WS", GREEN, SPRITE_ARCADE, 490, 236),
 ]
-for fn,num,kind,title,lines,stat,sub,tags,c,w,h in cards:
-    open(f"assets/q-{fn}.svg","w").write(card(num,kind,title,lines,stat,sub,tags,c,w,h))
 
-# side quests (classified)
-open("assets/q-side.svg","w").write(card("SIDE QUESTS · BENCH","[ CLASSIFIED ]","SIGNAL + GLOVE",
- ["sign-language-glove: flex sensors + ML inference,","real-time ASL mapped to spoken output.","lora-mesh-comm: off-grid LoRa mesh for low-latency edge comms."],
- "NOT OPEN-SOURCED","bench prototypes, ask me for a demo","IOT · LORA · C",DIM,980,200))
+for fn, num, kind, title, lines, stat, sub, tags, c, spr, w, h in cards:
+    open(f"assets/q-{fn}.svg", "w").write(card(num, kind, title, lines, stat, sub, tags, c, spr, w, h))
+
+open("assets/q-side.svg", "w").write(card(
+    "SIDE QUESTS · BENCH", "CLASSIFIED", "SIGNAL + GLOVE",
+    ["SIGN-LANGUAGE-GLOVE: MULTI-CHANNEL FLEX SENSORS + ML TRANSLATING ASL TO SPEECH.",
+     "LORA-MESH-COMM: OFF-GRID PEER-TO-PEER PACKET ROUTING IN C FOR EDGE NODES."],
+    "NOT OPEN-SOURCED", "BENCH PROTOTYPES · ASK FOR DEMO", "IOT · LORA · C", PURPLE, SPRITE_CHIP, 980, 206
+))
+
+print("Generated pixel-art SVGs in assets/")
