@@ -2,20 +2,25 @@ import os
 
 os.makedirs("assets", exist_ok=True)
 
-# 16-bit SNES / GBA RPG Palette
-BG      = "#14151c"   # Deep cartridge dark
-PANEL   = "#1e202c"   # Dialogue box interior
-PANEL2  = "#292c3c"   # Recessed slot interior
-BORDER  = "#0b0c10"   # Outer pixel outline
-LIGHT   = "#4c526b"   # Bevel top-left highlight
-SHADE   = "#12131a"   # Bevel bottom-right shadow
-CREAM   = "#f2e8cf"   # Primary pixel text
-MUTED   = "#8b93af"   # Secondary pixel text
-GOLD    = "#f4b41b"   # Main quest / highlights
-GREEN   = "#38b764"   # Solo / XP / HP full
-CYAN    = "#41a6f6"   # Team / Mana / Data
-RED     = "#e43b44"   # Duo / Alerts / Doom
-PURPLE  = "#a95aec"   # Side quests / Secret
+# Muted Monochrome + Tactical Game HUD Palette
+BG      = "#0d0e12"   # Matte cartridge black
+PANEL   = "#14161d"   # Card surface
+PANEL2  = "#1a1d26"   # Recessed slot surface
+BORDER  = "#07080b"   # Outer pixel outline
+LINE    = "#292d3a"   # Subtle inner frame line
+LINE_HI = "#383d4f"   # Highlight corner tick
+DIM     = "#232734"   # Empty bar segment / grid
+DARK    = "#4a5164"   # Sprite shadow shade
+MUTED   = "#687085"   # Secondary metadata
+SILVER  = "#a3aab8"   # Body copy & mid sprite
+TEXT    = "#e5e7ec"   # Primary off-white text
+
+# Restrained, desaturated accents
+GOLD    = "#cfa35a"   # Warm brass (primary / main quest)
+CYAN    = "#679fb3"   # Muted steel cyan (systems / RL)
+SAGE    = "#689f7b"   # Muted sage (apps / live)
+ROSE    = "#b86b6b"   # Muted terracotta (hardware / duo)
+SLATE   = "#8a85b5"   # Muted slate-violet (bench / secret)
 
 # Crisp 5x7 Pixel Bitmap Font (uppercase, digits, symbols)
 FONT = {
@@ -79,16 +84,22 @@ FONT = {
     ' ': ["00000","00000","00000","00000","00000","00000","00000"],
 }
 
-def px_text(text, x, y, scale=2, color=CREAM, shadow=None, align="left"):
+
+def text_width(text, scale=2):
+    return len(text) * 6 * scale - scale if text else 0
+
+
+def px_text(text, x, y, scale=2, color=TEXT, shadow=None, align="left"):
     text = text.upper()
     char_w = 6 * scale
-    total_w = len(text) * char_w - scale if text else 0
+    total_w = text_width(text, scale)
     if align == "center":
         x = int(x - total_w // 2)
     elif align == "right":
         x = int(x - total_w)
 
     out = []
+
     def render_pass(ox, oy, fill):
         rects = []
         cx = ox
@@ -101,7 +112,10 @@ def px_text(text, x, y, scale=2, color=CREAM, shadow=None, align="left"):
                         run = 1
                         while c + run < 5 and row[c + run] == '1':
                             run += 1
-                        rects.append(f'<rect x="{cx + c*scale}" y="{oy + r*scale}" width="{run*scale}" height="{scale}"/>')
+                        rects.append(
+                            f'<rect x="{cx + c * scale}" y="{oy + r * scale}" '
+                            f'width="{run * scale}" height="{scale}"/>'
+                        )
                         c += run
                     else:
                         c += 1
@@ -113,6 +127,7 @@ def px_text(text, x, y, scale=2, color=CREAM, shadow=None, align="left"):
     out.append(render_pass(x, y, color))
     return "".join(out)
 
+
 def px_sprite(rows, palette, x, y, scale=4):
     rects = []
     for r, row in enumerate(rows):
@@ -123,41 +138,51 @@ def px_sprite(rows, palette, x, y, scale=4):
                 run = 1
                 while c + run < len(row) and row[c + run] == ch:
                     run += 1
-                rects.append(f'<rect x="{x + c*scale}" y="{y + r*scale}" width="{run*scale}" height="{scale}" fill="{palette[ch]}"/>')
+                rects.append(
+                    f'<rect x="{x + c * scale}" y="{y + r * scale}" '
+                    f'width="{run * scale}" height="{scale}" fill="{palette[ch]}"/>'
+                )
                 c += run
             else:
                 c += 1
     return "".join(rects)
 
-def rpg_box(x, y, w, h, accent=GOLD, fill=PANEL):
-    # Stepped pixel-corner SNES/GBA window frame (no border-radius)
-    p = 4
+
+def sprite_palette(accent):
+    """Monochrome shades with one surgical accent color."""
+    return {
+        'W': TEXT,
+        'S': SILVER,
+        'D': DARK,
+        'B': BG,
+        'A': accent,
+    }
+
+
+def hud_frame(x, y, w, h, accent=GOLD, fill=PANEL):
+    """Clean stepped 16-bit monochrome frame with subtle corner ticks."""
+    p = 2
     s = [
-        # Hard drop shadow
-        f'<rect x="{x+p}" y="{y+p}" width="{w}" height="{h}" fill="{BORDER}"/>',
-        # Outer dark border
-        f'<rect x="{x+p}" y="{y}" width="{w-2*p}" height="{h}" fill="{BORDER}"/>',
-        f'<rect x="{x}" y="{y+p}" width="{w}" height="{h-2*p}" fill="{BORDER}"/>',
-        # Bevel highlight (top/left) & shade (bottom/right)
-        f'<rect x="{x+p}" y="{y+p}" width="{w-2*p}" height="{h-2*p}" fill="{LIGHT}"/>',
-        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-3*p}" height="{h-3*p}" fill="{SHADE}"/>',
-        # Main window interior
-        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-4*p}" height="{h-4*p}" fill="{fill}"/>',
-        # Top accent trim bar
-        f'<rect x="{x+2*p}" y="{y+2*p}" width="{w-4*p}" height="{p}" fill="{accent}"/>',
-        # Corner rivets
-        f'<rect x="{x+3*p}" y="{y+4*p}" width="{p}" height="{p}" fill="{accent}"/>',
-        f'<rect x="{x+w-4*p}" y="{y+4*p}" width="{p}" height="{p}" fill="{accent}"/>',
-        f'<rect x="{x+3*p}" y="{y+h-4*p}" width="{p}" height="{p}" fill="{LIGHT}"/>',
-        f'<rect x="{x+w-4*p}" y="{y+h-4*p}" width="{p}" height="{p}" fill="{LIGHT}"/>',
+        # Outer stepped ink border
+        f'<rect x="{x + p}" y="{y}" width="{w - 2 * p}" height="{h}" fill="{BORDER}"/>',
+        f'<rect x="{x}" y="{y + p}" width="{w}" height="{h - 2 * p}" fill="{BORDER}"/>',
+        # Inner hairline border
+        f'<rect x="{x + p}" y="{y + p}" width="{w - 2 * p}" height="{h - 2 * p}" fill="{LINE}"/>',
+        # Main surface
+        f'<rect x="{x + 2 * p}" y="{y + 2 * p}" width="{w - 4 * p}" height="{h - 4 * p}" fill="{fill}"/>',
+        # Subtle top-left accent notch & corner ticks
+        f'<rect x="{x + 2 * p}" y="{y + 2 * p}" width="32" height="{p}" fill="{accent}"/>',
+        f'<rect x="{x + 2 * p}" y="{y + 2 * p}" width="{p}" height="12" fill="{accent}"/>',
+        f'<rect x="{x + w - 2 * p - 6}" y="{y + 2 * p}" width="6" height="{p}" fill="{LINE_HI}"/>',
+        f'<rect x="{x + 2 * p}" y="{y + h - 3 * p}" width="6" height="{p}" fill="{LINE_HI}"/>',
+        f'<rect x="{x + w - 2 * p - 6}" y="{y + h - 3 * p}" width="6" height="{p}" fill="{LINE_HI}"/>',
     ]
     return "".join(s)
 
-def pixel_divider(x, y, w):
-    return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="2" fill="{BORDER}"/>'
-        f'<rect x="{x}" y="{y+2}" width="{w}" height="2" fill="{LIGHT}"/>'
-    )
+
+def hairline(x, y, w):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="2" fill="{LINE}"/>'
+
 
 def wrap(w, h, body):
     return (
@@ -165,364 +190,372 @@ def wrap(w, h, body):
         f'viewBox="0 0 {w} {h}" shape-rendering="crispEdges">\n{body}\n</svg>\n'
     )
 
-# Pixel Art Sprites (12x12)
+
+# Monochrome + Single-Accent Pixel Art Sprites (12x12)
+# W=off-white, S=silver, D=dark slate, B=bg cutout, A=card accent
+
 SPRITE_GLOBE = [
-    "....CCCC....",
-    "..CCGGGGCC..",
-    ".CGGGGCCGGC.",
-    ".CGGCCCCGGC.",
-    "CCGGCCCCGGCC",
-    "CCGGGGGGGGCC",
-    "CCGGGGGGGGCC",
-    "CCGGCCGGGGCC",
-    ".CGGCCCGGGC.",
-    ".CGGGGGGGGC.",
-    "..CCGGGGCC..",
-    "....CCCC....",
+    "....SSSS....",
+    "..SSDDDDSS..",
+    ".SDDDAADDDS.",
+    ".SDDAAAADDS.",
+    "SSDDAAAADDSS",
+    "SSDDDDDDDDSS",
+    "SSDDWWDDDDSS",
+    "SSDDWWWDDDSS",
+    ".SDDWWDDDDS.",
+    ".SDDDDDDDDS.",
+    "..SSDDDDSS..",
+    "....SSSS....",
 ]
 
 SPRITE_DOOM = [
-    "...RRRRRR...",
-    "..RRRRRRRR..",
-    ".RRRRRRRRRR.",
-    ".RRWWWRRWWR.",
-    "RRRWGWRRWGWR",
-    "RRRRRRRRRRRR",
-    "RRRRRRRRRRRR",
-    "RRWWWWWWWWRR",
-    "RRW.W.W.W.RR",
-    ".RRRRRRRRRR.",
-    "..RR.RR.RR..",
-    ".RR..RR..RR.",
+    "...SSSSSS...",
+    "..SWWWWWWS..",
+    ".SWWWWWWWWS.",
+    ".SWBBBBBBWS.",
+    "SSWBAAABAAWS",
+    "SSWBBBBBBWSS",
+    "SSWWWWWWWWSS",
+    ".SWDDDDDDWS.",
+    ".SWBWBWBWBS.",
+    "..SWWWWWWS..",
+    "...SS..SS...",
+    "............",
 ]
 
 SPRITE_REEL = [
     ".WWWWWWWWWW.",
     "WBBWWBBWWBBW",
-    "WWWWWWWWWWWW",
-    "CCCCCCCCCCCC",
-    "C..........C",
-    "C...GGGG...C",
-    "C...GGGGG..C",
-    "C...GGGG...C",
-    "C..........C",
-    "C..........C",
-    "CCCCCCCCCCCC",
+    "SSSSSSSSSSSS",
+    "DDDDDDDDDDDD",
+    "D..........D",
+    "D...AA.....D",
+    "D...AAA....D",
+    "D...AA.....D",
+    "D..........D",
+    "DDDDDDDDDDDD",
+    "SSSSSSSSSSSS",
     "............",
 ]
 
 SPRITE_HEART = [
-    ".RR..RR.....",
-    "RRRRRRRR....",
-    "RWRRRRRR....",
-    "RRRRRRRR....",
-    ".RRRRRR.....",
-    "..RRRR......",
-    "...RR.......",
     "............",
-    "GGGGGGGGGG..",
-    "G..G..G..G..",
-    "GGGGGGGGGG..",
+    "..SS....SS..",
+    ".SWWS..SWWS.",
+    ".SWWWSSWWWS.",
+    ".SWWAAAAWWS.",
+    ".SWWWWWWWWS.",
+    "..SWWWWWWS..",
+    "...SWWWWS...",
+    "....SWWS....",
+    ".....SS.....",
+    "............",
     "............",
 ]
 
 SPRITE_BOT = [
-    ".....YY.....",
-    ".....YY.....",
-    "..CCCCCCCC..",
-    ".CCCCCCCCCC.",
-    ".CCWWCCWWCC.",
-    ".CCBBCCBBCC.",
-    ".CCCCCCCCCC.",
-    ".CCRRRRRRCC.",
-    "..CCCCCCCC..",
-    "...CC..CC...",
-    "..CCC..CCC..",
+    ".....AA.....",
+    ".....SS.....",
+    "..SSSSSSSS..",
+    ".SDDDDDDDDS.",
+    ".SDWWDDWWDS.",
+    ".SDWADDWADS.",
+    ".SDDDDDDDDS.",
+    ".SDSSSSSSDS.",
+    "..SSSSSSSS..",
+    "...DD..DD...",
+    "..DDD..DDD..",
     "............",
 ]
 
 SPRITE_ARCADE = [
-    "..PPPPPPPP..",
-    ".PPPPPPPPPP.",
-    ".PPBBBBBBPP.",
-    ".PPBGGGG BPP.".replace(" ",""),
-    ".PPBGGGG BPP.".replace(" ",""),
-    ".PPBBBBBBPP.",
-    ".PPPPPPPPPP.",
-    "PPPPYYRRPPPP",
-    "PPPPPPPPPPPP",
-    ".PPPPPPPPPP.",
-    ".PPPPPPPPPP.",
-    ".PPPP..PPPP.",
+    "..SSSSSSSS..",
+    ".SDDDDDDDDS.",
+    ".SDBBBBBBDS.",
+    ".SDBAAAABDS.",
+    ".SDBAAAABDS.",
+    ".SDBBBBBBDS.",
+    ".SSSSSSSSSS.",
+    "SDDDAAWSDDDS",
+    "SDDDDDDDDDDS",
+    ".SDDDDDDDDS.",
+    ".SDDD..DDDS.",
+    "............",
 ]
 
 SPRITE_CHIP = [
-    "..Y..Y..Y...",
-    "..Y..Y..Y...",
-    ".CCCCCCCCCC.",
-    "YCCCCCCCCCCY",
-    ".CCGGGGGGCC.",
-    "YCCGGGGGGCCY",
-    ".CCGGGGGGCC.",
-    "YCCGGGGGGCCY",
-    ".CCCCCCCCCC.",
-    "..Y..Y..Y...",
-    "..Y..Y..Y...",
+    "...S..S..S..",
+    "..DDDDDDDD..",
+    ".SDDDDDDDDS.",
+    "SSDAAAAAAASS",
+    ".SDAAWWAAADS",
+    "SSDAAWWAAASS",
+    ".SDAAAAAAADS",
+    "SSDDDDDDDDSS",
+    ".SDDDDDDDDS.",
+    "..DDDDDDDD..",
+    "...S..S..S..",
     "............",
 ]
 
 SPRITE_LAPTOP = [
-    "..CCCCCCCC..",
-    ".CBBBBBBBBBC",
-    ".CBGGGGGGGBC",
-    ".CBG....GGBC",
-    ".CBGGGGGGGBC",
-    ".CBBBBBBBBBC",
-    "..CCCCCCCC..",
+    "..SSSSSSSS..",
+    ".SBBBBBBBBS.",
+    ".SBDDDDDDBS.",
+    ".SBDAAADDBS.",
+    ".SBDDDDDDBS.",
+    ".SBBBBBBBBS.",
+    "..SSSSSSSS..",
     "WWWWWWWWWWWW",
-    "WYYYY..WWWW.",
-    "WWWWWWWWWWWW",
+    "WDDDD..DDDDW",
+    "SSSSSSSSSSSS",
     "............",
     "............",
 ]
 
 SPRITE_GPU = [
-    "GGGGGGGGGGGG",
-    "GCCCCCCCCCCG",
-    "GCBBBCBBBCBG",
-    "GCBGBCBGBCBG",
-    "GCBBBCBBBCBG",
-    "GCCCCCCCCCCG",
-    "GGGGGGGGGGGG",
-    "..YY.YY.YY..",
+    "SSSSSSSSSSSS",
+    "SDDDDDDDDDDS",
+    "SDBBBSBBBSDS",
+    "SDBABSDBABDS",
+    "SDBBBSBBBSDS",
+    "SDDDDDDDDDDS",
+    "SSSSSSSSSSSS",
+    "..AA.SS.SS..",
     "............",
     "............",
     "............",
     "............",
 ]
 
-PAL_BASE = {
-    'R': RED, 'G': GREEN, 'B': "#11131c", 'C': CYAN,
-    'W': CREAM, 'Y': GOLD, 'P': PURPLE
-}
+# Minimalist Cartridge Emblem for Hero (16x16)
+SPRITE_CARTRIDGE = [
+    "..SSSSSSSSSSSS..",
+    ".SWWWWWWWWWWWWS.",
+    ".SDDDDDDDDDDDDS.",
+    ".SDDDDDDDDDDDDS.",
+    ".SD.WWWWWWWW.DS.",
+    ".SD.WAAAAAAW.DS.",
+    ".SD.WWWWWWWW.DS.",
+    ".SD.SSSSSSSS.DS.",
+    ".SD.SSSSSSSS.DS.",
+    ".SDDDDDDDDDDDDS.",
+    ".SDDDDDDDDDDDDS.",
+    ".SD..D..D..D.DS.",
+    ".SD..D..D..D.DS.",
+    "..SSSSSSSSSSSS..",
+    "................",
+    "................",
+]
+
 
 # ---------------- HERO ----------------
 def hero():
-    W, H = 1000, 324
+    W, H = 1000, 224
     b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    # Subtle pixel dither checkerboard background
-    for y in range(0, H, 16):
-        for x in range((y // 16 % 2) * 16, W, 32):
-            b.append(f'<rect x="{x}" y="{y}" width="8" height="8" fill="#181a24"/>')
-
-    b.append(rpg_box(8, 8, W - 20, H - 20, accent=GOLD, fill=PANEL))
+    b.append(hud_frame(4, 4, W - 8, H - 8, accent=GOLD, fill=PANEL))
 
     # Top Save Slot Status Bar
-    b.append(px_text("SAVE FILE 01 // SHASHANK.SAV", 36, 30, scale=2, color=MUTED))
-    # Blinking pixel heart + LVL badge
-    b.append(f'<g><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/>')
-    b.append(px_sprite(["RR.RR","RRRRR","RRRRR",".RRR.","..R.."], {'R': RED}, W - 245, 28, scale=3))
-    b.append('</g>')
-    b.append(px_text("LVL 03/04  CSE-AI&DS", W - 36, 30, scale=2, color=GREEN, align="right"))
-    b.append(pixel_divider(32, 54, W - 68))
+    b.append(px_text("SAVE 01 // SHASHANK.SAV", 28, 22, scale=2, color=MUTED))
+    status_lbl = "LVL 03 · BENGALURU"
+    dot_x = W - 28 - text_width(status_lbl, scale=2) - 16
+    b.append(f'<rect x="{dot_x}" y="25" width="8" height="8" fill="{SAGE}"/>')
+    b.append(px_text(status_lbl, W - 28, 22, scale=2, color=SILVER, align="right"))
+    b.append(hairline(28, 46, W - 56))
 
-    # Big Pixel Title with Hard Block Shadow
-    b.append(px_text("SHASHANK", 36, 72, scale=8, color=GOLD, shadow=BORDER))
-    b.append(px_text("KONTIKAL", 36, 140, scale=8, color=CREAM, shadow=BORDER))
+    # Big Crisp Monochrome Pixel Title
+    b.append(px_text("SHASHANK", 28, 66, scale=7, color=TEXT, shadow=BORDER))
+    b.append(px_text("KONTIKAL", 28, 124, scale=7, color=SILVER, shadow=BORDER))
 
-    # Blinking RPG Cursor Block next to name
-    b.append(f'<rect x="530" y="140" width="24" height="56" fill="{GOLD}">'
-             f'<animate attributeName="opacity" values="1;0" dur="0.8s" calcMode="discrete" repeatCount="indefinite"/></rect>')
+    # Subtle Blinking Accent Cursor Block
+    cursor_x = 28 + text_width("KONTIKAL", scale=7) + 14
+    b.append(
+        f'<rect x="{cursor_x}" y="124" width="18" height="49" fill="{GOLD}">'
+        f'<animate attributeName="opacity" values="1;0" dur="0.9s" calcMode="discrete" repeatCount="indefinite"/>'
+        f'</rect>'
+    )
 
-    # Subtitle & Lore Hook
-    b.append(px_text("> PHYSICS-INFORMED ML · RL AGENTS · HUMAN-IN-THE-LOOP AI", 36, 214, scale=2, color=CYAN))
-    b.append(px_text("> BENGALURU, INDIA · WORLD-BUILDING & OBSESSIVE DETAIL", 36, 236, scale=2, color=MUTED))
+    # Clean One-Line Tagline
+    b.append(px_text(">", 28, 184, scale=2, color=GOLD))
+    b.append(px_text("PHYSICS-INFORMED ML · RL AGENTS · HUMAN-IN-THE-LOOP AI", 48, 184, scale=2, color=SILVER))
 
-    # Right-side 16-bit Minimap Radar Box
-    mx, my, mw, mh = 710, 68, 250, 180
-    b.append(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" fill="{PANEL2}" stroke="{BORDER}" stroke-width="4"/>')
-    for gx in range(mx + 25, mx + mw, 25):
-        b.append(f'<rect x="{gx}" y="{my+4}" width="2" height="{mh-8}" fill="#222536"/>')
-    for gy in range(my + 25, my + mh, 25):
-        b.append(f'<rect x="{mx+4}" y="{gy}" width="{mw-8}" height="2" fill="#222536"/>')
-    b.append(px_text("BLR SECTOR MAP", mx + mw // 2, my + 12, scale=2, color=GOLD, align="center"))
-    # Pixel station nodes
-    stations = [(745,115,GREEN),(790,145,GOLD),(845,105,CYAN),(890,165,RED),(815,190,GREEN),(925,125,GOLD),(760,185,CYAN)]
-    for i, (sx, sy, sc) in enumerate(stations):
-        b.append(f'<rect x="{sx}" y="{sy}" width="8" height="8" fill="{sc}">'
-                 f'<animate attributeName="opacity" values="1;0.3;1" dur="1.6s" begin="{i*0.2}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
-    # Wind vector pixel arrows
-    b.append(px_text("WIND 245 DEG", mx + mw // 2, my + mh - 24, scale=2, color=CYAN, align="center"))
-
-    # Bottom 4 RPG Stat Chips
-    chips = [
-        ("-38.2%", "MAE DROP", GOLD),
-        ("8.09MS", "CPU STEP", CYAN),
-        ("32 REL", "SHIPPED", GREEN),
-        ("42 STAR", "ATTENDMATE", RED),
-    ]
-    for i, (val, lbl, col) in enumerate(chips):
-        cx = 36 + i * 234
-        cy = 262
-        b.append(f'<rect x="{cx}" y="{cy}" width="220" height="34" fill="{PANEL2}"/>')
-        b.append(f'<rect x="{cx}" y="{cy}" width="6" height="34" fill="{col}"/>')
-        b.append(px_text(val, cx + 16, cy + 10, scale=2, color=col))
-        b.append(px_text(lbl, cx + 210, cy + 10, scale=2, color=MUTED, align="right"))
+    # Minimalist Right Cartridge Emblem (balances hero without radar clutter)
+    ex, ey = W - 148, 66
+    b.append(f'<rect x="{ex}" y="{ey}" width="116" height="116" fill="{PANEL2}"/>')
+    b.append(f'<rect x="{ex}" y="{ey}" width="116" height="2" fill="{LINE}"/>')
+    b.append(f'<rect x="{ex}" y="{ey + 114}" width="116" height="2" fill="{LINE}"/>')
+    b.append(px_sprite(SPRITE_CARTRIDGE, sprite_palette(GOLD), ex + 18, ey + 14, scale=5))
+    b.append(px_text("SLOT 01", ex + 58, ey + 94, scale=2, color=MUTED, align="center"))
 
     return wrap(W, H, "".join(b))
 
+
 # ---------------- QUEST CARD ----------------
-def card(num, kind, title, lines, stat, sub, tags, color, sprite, w=490, h=236):
+def card(num, kind, title, lines, stat, tags, accent, sprite, w=490, h=212):
     b = [f'<rect width="{w}" height="{h}" fill="{BG}"/>']
-    b.append(rpg_box(4, 4, w - 12, h - 12, accent=color, fill=PANEL))
+    b.append(hud_frame(2, 2, w - 4, h - 4, accent=accent, fill=PANEL))
 
-    # Quest header & badge
-    b.append(px_text(num, 26, 26, scale=2, color=MUTED))
-    bw = len(kind) * 12 + 20
-    bx = w - 28 - bw
-    b.append(f'<rect x="{bx}" y="20" width="{bw}" height="24" fill="{PANEL2}"/>')
-    b.append(f'<rect x="{bx}" y="20" width="4" height="24" fill="{color}"/>')
-    b.append(px_text(kind, bx + bw // 2 + 2, 26, scale=2, color=color, align="center"))
+    # Header Row: Quest Number & Clean Monochrome Tag with Accent Pip
+    b.append(px_text(num, 24, 20, scale=2, color=MUTED))
+    bw = text_width(kind, scale=2) + 26
+    bx = w - 24 - bw
+    b.append(f'<rect x="{bx}" y="16" width="{bw}" height="22" fill="{PANEL2}"/>')
+    b.append(f'<rect x="{bx}" y="16" width="3" height="22" fill="{accent}"/>')
+    b.append(px_text(kind, bx + 13, 20, scale=2, color=SILVER))
 
-    # Pixel Sprite Icon + Title
-    b.append(f'<rect x="26" y="54" width="56" height="56" fill="{PANEL2}"/>')
-    b.append(px_sprite(sprite, PAL_BASE, 30, 58, scale=4))
-    b.append(px_text(title, 96, 66, scale=4, color=color, shadow=BORDER))
+    # Recessed Monochrome Pixel Icon + Crisp Off-White Title
+    b.append(f'<rect x="24" y="48" width="52" height="52" fill="{PANEL2}"/>')
+    b.append(f'<rect x="24" y="48" width="52" height="2" fill="{LINE}"/>')
+    b.append(px_sprite(sprite, sprite_palette(accent), 26, 50, scale=4))
+    b.append(px_text(title, 90, 60, scale=4, color=TEXT, shadow=BORDER))
 
-    # Description lines
+    # Description Lines (verified to fit within card width)
+    max_text_w = w - 48
     for i, line in enumerate(lines):
-        b.append(px_text(line, 26, 122 + i * 18, scale=2, color=CREAM))
+        assert text_width(line, scale=2) <= max_text_w, f"Line overflow in {title}: {line}"
+        b.append(px_text(line, 24, 114 + i * 18, scale=2, color=SILVER))
 
-    # Bottom loot/metric bar
-    yb = h - 54
-    b.append(pixel_divider(24, yb, w - 52))
-    b.append(px_text(stat, 26, h - 38, scale=2, color=color))
-    b.append(px_text(sub, 26, h - 20, scale=2, color=MUTED))
-    b.append(px_text(tags, w - 28, h - 28, scale=2, color=MUTED, align="right"))
+    # Clean Single-Row Footer (Stat Left, Tags Right)
+    yb = h - 42
+    b.append(hairline(24, yb, w - 48))
+    b.append(f'<rect x="24" y="{h - 27}" width="4" height="10" fill="{accent}"/>')
+    b.append(px_text(stat, 34, h - 29, scale=2, color=TEXT))
+    b.append(px_text(tags, w - 24, h - 29, scale=2, color=MUTED, align="right"))
 
     return wrap(w, h, "".join(b))
 
+
 # ---------------- LOADOUT ----------------
 def loadout():
-    W, H = 1000, 268
+    W, H = 1000, 224
     b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    b.append(rpg_box(6, 6, W - 16, H - 16, accent=CYAN, fill=PANEL))
+    b.append(hud_frame(4, 4, W - 8, H - 8, accent=CYAN, fill=PANEL))
 
-    def node(x, tag, name, c, sprite, specs, role):
+    def node(x, tag, name, accent, sprite, specs, role):
+        nw = 456
         s = [
-            f'<rect x="{x}" y="24" width="430" height="216" fill="{PANEL2}"/>',
-            f'<rect x="{x}" y="24" width="430" height="6" fill="{c}"/>',
-            px_sprite(sprite, PAL_BASE, x + 16, 40, scale=3),
-            px_text(tag, x + 64, 42, scale=2, color=c),
-            px_text(name, x + 64, 62, scale=2, color=CREAM),
+            f'<rect x="{x}" y="20" width="{nw}" height="184" fill="{PANEL2}"/>',
+            f'<rect x="{x}" y="20" width="{nw}" height="2" fill="{LINE}"/>',
+            f'<rect x="{x}" y="20" width="32" height="2" fill="{accent}"/>',
+            px_sprite(sprite, sprite_palette(accent), x + 16, 34, scale=3),
+            px_text(tag, x + 64, 34, scale=2, color=accent),
+            px_text(name, x + 64, 54, scale=2, color=TEXT),
         ]
-        # Blinking status LED
-        s.append(f'<rect x="{x+404}" y="42" width="10" height="10" fill="{c}">'
-                 f'<animate attributeName="opacity" values="1;0.2;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/></rect>')
 
         for i, (k, v, blocks) in enumerate(specs):
-            y = 94 + i * 28
-            s.append(px_text(k, x + 16, y + 3, scale=2, color=MUTED))
-            s.append(px_text(v, x + 78, y + 3, scale=2, color=CREAM))
-            # Segmented 10-block RPG stat bar
+            y = 84 + i * 24
+            s.append(px_text(k, x + 16, y + 2, scale=2, color=MUTED))
+            s.append(px_text(v, x + 76, y + 2, scale=2, color=SILVER))
+            # Clean Monochrome Segmented Bar with Accent Tip
             for blk in range(10):
-                bx = x + 260 + blk * 15
-                fill_blk = c if blk < blocks else "#181a24"
-                s.append(f'<rect x="{bx}" y="{y}" width="11" height="16" fill="{fill_blk}"/>')
+                bx = x + 266 + blk * 17
+                if blk < blocks:
+                    fill_blk = accent if blk == blocks - 1 else SILVER
+                else:
+                    fill_blk = DIM
+                s.append(f'<rect x="{bx}" y="{y + 2}" width="12" height="12" fill="{fill_blk}"/>')
 
-        s.append(pixel_divider(x + 16, 182, 398))
-        for i, line in enumerate(role):
-            s.append(px_text(line, x + 16, 194 + i * 18, scale=2, color=c))
+        s.append(hairline(x + 16, 160, nw - 32))
+        assert text_width(role, scale=2) <= nw - 32, f"Role overflow in {name}: {role}"
+        s.append(px_text(role, x + 16, 174, scale=2, color=MUTED))
         return "".join(s)
 
     b.append(node(
-        26, "SLOT 01 // FORGE", "MACBOOK PRO 14 M1 PRO", GOLD, SPRITE_LAPTOP,
+        24, "NODE 01 // FORGE", "MACBOOK PRO 14 M1 PRO", GOLD, SPRITE_LAPTOP,
         [("MEM", "32GB UNIFIED", 10), ("SSD", "512GB NVME", 4), ("GPU", "APPLE MPS", 6)],
-        ["> PYTORCH MPS · FLUTTER / ANDROID", "> FASTAPI + NEXT.JS · UI CRAFT"]
+        "PYTORCH MPS · FLUTTER · NEXT.JS"
     ))
 
-    # Animated pixel data transfer packets between nodes
-    for idx in range(3):
-        py = 115 + idx * 16
-        b.append(f'<rect x="466" y="{py}" width="12" height="6" fill="{GOLD if idx%2==0 else CYAN}">'
-                 f'<animate attributeName="x" values="466;522;466" dur="{1.2+idx*0.3}s" calcMode="discrete" repeatCount="indefinite"/></rect>')
-    b.append(px_text("SYNC", 500, 92, scale=2, color=MUTED, align="center"))
+    # Static Clean Link Indicator Between Nodes
+    b.append(px_text("<>", 500, 105, scale=2, color=MUTED, align="center"))
 
     b.append(node(
-        544, "SLOT 02 // CUDA", "LEGION Y740 RTX 2070", CYAN, SPRITE_GPU,
+        520, "NODE 02 // CUDA", "LEGION Y740 RTX 2070", CYAN, SPRITE_GPU,
         [("RAM", "32GB DDR4", 10), ("SSD", "2TB NVME", 10), ("VRAM", "8GB GDDR6", 7)],
-        ["> CUDA TRAINING · RECURRENT PPO", "> CV MODELS · WIN/WSL + DOCKER"]
+        "CUDA · RECURRENT PPO · WSL/DOCKER"
     ))
 
     return wrap(W, H, "".join(b))
+
 
 # ---------------- FOOTER ----------------
 def footer():
-    W, H = 1000, 144
+    W, H = 1000, 104
     b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    b.append(rpg_box(6, 6, W - 16, H - 16, accent=GOLD, fill=PANEL))
+    b.append(hud_frame(4, 4, W - 8, H - 8, accent=GOLD, fill=PANEL))
 
-    # Blinking 16-bit Insert Coin / Press Start prompt
-    b.append(f'<g><animate attributeName="opacity" values="1;0.15;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>')
-    b.append(px_text("PRESS START TO COLLABORATE", W // 2, 34, scale=4, color=GOLD, shadow=BORDER, align="center"))
-    b.append('</g>')
+    title = "PRESS START TO COLLABORATE"
+    tw = text_width(title, scale=3)
+    tx = (W - tw) // 2 + 12
 
-    b.append(px_text("PLAYER 2 SLOT: OPEN · INTERNSHIPS · BUILDS · WEIRD IDEAS", W // 2, 78, scale=2, color=CREAM, align="center"))
-    b.append(px_text("CHEAT CODE: TYPE IDKFA FOR ALL KEYS", W // 2, 104, scale=2, color=RED, align="center"))
+    # Gentle Blinking Cursor Triangle Only (headline stays solid & readable)
+    b.append(
+        f'<g><animate attributeName="opacity" values="1;0.2;1" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>'
+        + px_text(">", tx - 26, 26, scale=3, color=GOLD)
+        + '</g>'
+    )
+    b.append(px_text(title, tx, 26, scale=3, color=TEXT, shadow=BORDER))
+    b.append(px_text("PLAYER 2 SLOT: OPEN · INTERNSHIPS · BUILDS · WEIRD IDEAS", W // 2, 64, scale=2, color=MUTED, align="center"))
 
     return wrap(W, H, "".join(b))
 
+
 # Generate all assets
-open("assets/hero.svg", "w").write(hero())
-open("assets/loadout.svg", "w").write(loadout())
-open("assets/footer.svg", "w").write(footer())
+with open("assets/hero.svg", "w") as f:
+    f.write(hero())
+with open("assets/loadout.svg", "w") as f:
+    f.write(loadout())
+with open("assets/footer.svg", "w") as f:
+    f.write(footer())
 
 cards = [
     ("aerograph", "QUEST 01 · MAIN STORY", "SOLO", "AEROGRAPH",
      ["PHYSICS-INFORMED SPATIO-TEMPORAL GNN (WINDSTGNN) IN PURE PYTORCH.",
-      "LIVE OPENAQ V3 + OPEN-METEO INGESTION, FASTAPI + MAPLIBRE 3D UI.",
-      "OUTPERFORMS TEMPORAL BASELINES ACROSS 11 BENGALURU STATIONS."],
-     "-38.2% MAE", "7.82 VS 12.65 UG/M3 · R2=0.879", "PYTORCH · FASTAPI · MAPLIBRE", GOLD, SPRITE_GLOBE, 980, 228),
+      "OPENAQ V3 + OPEN-METEO INGESTION, FASTAPI + MAPLIBRE 3D UI."],
+     "-38.2% MAE · R2=0.879", "PYTORCH · FASTAPI · MAPLIBRE", GOLD, SPRITE_GLOBE, 980, 196),
 
     ("idkfa", "QUEST 02", "TEAM", "IDKFA",
-     ["1.9M-PARAM EGOMAP-LANDMARK RECURRENT POLICY.",
-      "CUSTOM TRUNCATED-BPTT PPO OVER 2.5M STEPS",
-      "ON VIZDOOM WITH 16-SLOT LANDMARK MEMORY."],
-     "8.09 MS/STEP", "SINGLE-THREAD CPU", "PYTORCH · RL · DOOM", CYAN, SPRITE_DOOM, 490, 236),
+     ["1.9M-PARAM EGOMAP RECURRENT POLICY",
+      "WITH TRUNCATED-BPTT PPO OVER 2.5M",
+      "VIZDOOM STEPS & 16-SLOT MEMORY."],
+     "8.09 MS/STEP", "PYTORCH · RL · DOOM", CYAN, SPRITE_DOOM, 490, 212),
 
     ("splic", "QUEST 03", "TEAM", "SPLIC STUDIO",
-     ["INDIC SHORT-FORM AUTO-EDITOR WITH SARVAM",
-      "SAARAS V4 STT, SARVAM-105B CUTS, U2NET",
-      "STICKERS & IN-BROWSER WEBCODECS EXPORT."],
-     "WEBCODECS MP4", "IN-BROWSER RENDER", "NEXT.JS · SARVAM · ONNX", CYAN, SPRITE_REEL, 490, 236),
+     ["INDIC SHORT-FORM AUTO-EDITOR USING",
+      "SARVAM SAARAS V4 STT, U2NET STICKERS",
+      "& IN-BROWSER WEBCODECS MP4 EXPORT."],
+     "WEBCODECS MP4", "NEXT.JS · SARVAM · ONNX", CYAN, SPRITE_REEL, 490, 212),
 
     ("attendmate", "QUEST 04", "DUO", "ATTENDMATE 2.0",
-     ["OFFLINE-FIRST FLUTTER ATTENDANCE & BUNK",
-      "ENGINE WITH 25M GEOFENCING, CALENDAR SYNC",
-      "& SQLITE BACKUPS. CO-BUILT WITH A FRIEND."],
-     "42 STARS · 32 REL", "SHIPPED ON GITHUB", "FLUTTER · SQLITE · MAPS", RED, SPRITE_HEART, 490, 236),
+     ["OFFLINE-FIRST FLUTTER ATTENDANCE &",
+      "BUNK ENGINE WITH 25M GEOFENCING,",
+      "CALENDAR SYNC & SQLITE BACKUPS."],
+     "42 STARS · 32 REL", "FLUTTER · SQLITE", ROSE, SPRITE_HEART, 490, 212),
 
     ("kelsa", "QUEST 05", "SOLO", "KELSA.AI",
-     ["SELF-HOSTED CAREER COPILOT FOR STUDENTS:",
-      "TRACKS SKILLS, APPLICATIONS & RESUME",
-      "CRITIQUES WITH ISOLATED LOCAL SESSIONS."],
-     "SELF-HOSTED", "LOCAL-FIRST JSON", "FASTAPI · PYTHON", GREEN, SPRITE_BOT, 490, 236),
+     ["SELF-HOSTED CAREER COPILOT TRACKING",
+      "SKILLS, APPLICATIONS & RESUME",
+      "CRITIQUES WITH LOCAL JSON SESSIONS."],
+     "SELF-HOSTED", "FASTAPI · PYTHON", SAGE, SPRITE_BOT, 490, 212),
 
     ("whyfi", "QUEST 06", "SOLO", "WHY.FI",
-     ["WEBCAM EMOTION-MIMIC ARCADE GAME: MATCH",
-      "TARGET EXPRESSIONS LIVE VIA MEDIAPIPE",
-      "OVER LOW-LATENCY FASTAPI WEBSOCKETS."],
-     "REAL-TIME CV", "MEDIAPIPE SCORING", "FASTAPI · REACT · WS", GREEN, SPRITE_ARCADE, 490, 236),
+     ["WEBCAM EMOTION-MIMIC ARCADE GAME:",
+      "MATCH TARGET EXPRESSIONS LIVE VIA",
+      "MEDIAPIPE OVER FASTAPI WEBSOCKETS."],
+     "REAL-TIME CV", "FASTAPI · REACT · WS", SAGE, SPRITE_ARCADE, 490, 212),
 ]
 
-for fn, num, kind, title, lines, stat, sub, tags, c, spr, w, h in cards:
-    open(f"assets/q-{fn}.svg", "w").write(card(num, kind, title, lines, stat, sub, tags, c, spr, w, h))
+for fn, num, kind, title, lines, stat, tags, c, spr, w, h in cards:
+    with open(f"assets/q-{fn}.svg", "w") as f:
+        f.write(card(num, kind, title, lines, stat, tags, c, spr, w, h))
 
-open("assets/q-side.svg", "w").write(card(
-    "SIDE QUESTS · BENCH", "CLASSIFIED", "SIGNAL + GLOVE",
-    ["SIGN-LANGUAGE-GLOVE: MULTI-CHANNEL FLEX SENSORS + ML TRANSLATING ASL TO SPEECH.",
-     "LORA-MESH-COMM: OFF-GRID PEER-TO-PEER PACKET ROUTING IN C FOR EDGE NODES."],
-    "NOT OPEN-SOURCED", "BENCH PROTOTYPES · ASK FOR DEMO", "IOT · LORA · C", PURPLE, SPRITE_CHIP, 980, 206
-))
+with open("assets/q-side.svg", "w") as f:
+    f.write(card(
+        "SIDE QUESTS · BENCH", "CLASSIFIED", "SIGNAL + GLOVE",
+        ["SIGN-LANGUAGE-GLOVE: MULTI-CHANNEL FLEX SENSORS + ML TRANSLATING ASL.",
+         "LORA-MESH-COMM: OFF-GRID PEER-TO-PEER PACKET ROUTING IN C."],
+        "NOT OPEN-SOURCED", "IOT · LORA · C", SLATE, SPRITE_CHIP, 980, 196
+    ))
 
-print("Generated pixel-art SVGs in assets/")
+print("Generated muted monochrome pixel-art SVGs in assets/")
