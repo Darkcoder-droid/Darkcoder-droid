@@ -391,37 +391,38 @@ def hero():
     return wrap(W, H, "".join(b))
 
 
-# ---------------- QUEST CARD ----------------
-def card(num, kind, title, lines, stat, tags, accent, sprite, w=490, h=212):
+# ---------------- QUEST CARD (UNIFORM FULL-WIDTH ROW) ----------------
+def card(num, kind, title, line, stat, tags, accent, sprite, w=980, h=136):
     b = [f'<rect width="{w}" height="{h}" fill="{BG}"/>']
     b.append(hud_frame(2, 2, w - 4, h - 4, accent=accent, fill=PANEL))
 
+    # Left Monochrome Pixel Icon Slot
+    b.append(f'<rect x="22" y="22" width="56" height="56" fill="{PANEL2}"/>')
+    b.append(f'<rect x="22" y="22" width="56" height="2" fill="{LINE}"/>')
+    b.append(px_sprite(sprite, sprite_palette(accent), 26, 26, scale=4))
+
     # Header Row: Quest Number & Clean Monochrome Tag with Accent Pip
-    b.append(px_text(num, 24, 20, scale=2, color=MUTED))
+    b.append(px_text(num, 96, 20, scale=2, color=MUTED))
     bw = text_width(kind, scale=2) + 26
-    bx = w - 24 - bw
+    bx = w - 22 - bw
     b.append(f'<rect x="{bx}" y="16" width="{bw}" height="22" fill="{PANEL2}"/>')
     b.append(f'<rect x="{bx}" y="16" width="3" height="22" fill="{accent}"/>')
     b.append(px_text(kind, bx + 13, 20, scale=2, color=SILVER))
 
-    # Recessed Monochrome Pixel Icon + Crisp Off-White Title
-    b.append(f'<rect x="24" y="48" width="52" height="52" fill="{PANEL2}"/>')
-    b.append(f'<rect x="24" y="48" width="52" height="2" fill="{LINE}"/>')
-    b.append(px_sprite(sprite, sprite_palette(accent), 26, 50, scale=4))
-    b.append(px_text(title, 90, 60, scale=4, color=TEXT, shadow=BORDER))
+    # Crisp Off-White Title
+    b.append(px_text(title, 96, 44, scale=4, color=TEXT, shadow=BORDER))
 
-    # Description Lines (verified to fit within card width)
-    max_text_w = w - 48
-    for i, line in enumerate(lines):
-        assert text_width(line, scale=2) <= max_text_w, f"Line overflow in {title}: {line}"
-        b.append(px_text(line, 24, 114 + i * 18, scale=2, color=SILVER))
+    # Single-Line Description (verified to fit cleanly)
+    max_text_w = w - 96 - 24
+    assert text_width(line, scale=2) <= max_text_w, f"Line overflow in {title}: {line}"
+    b.append(px_text(line, 96, 80, scale=2, color=SILVER))
 
     # Clean Single-Row Footer (Stat Left, Tags Right)
-    yb = h - 42
-    b.append(hairline(24, yb, w - 48))
-    b.append(f'<rect x="24" y="{h - 27}" width="4" height="10" fill="{accent}"/>')
-    b.append(px_text(stat, 34, h - 29, scale=2, color=TEXT))
-    b.append(px_text(tags, w - 24, h - 29, scale=2, color=MUTED, align="right"))
+    yb = h - 34
+    b.append(hairline(22, yb, w - 44))
+    b.append(f'<rect x="22" y="{h - 22}" width="4" height="10" fill="{accent}"/>')
+    b.append(px_text(stat, 32, h - 24, scale=2, color=TEXT))
+    b.append(px_text(tags, w - 22, h - 24, scale=2, color=MUTED, align="right"))
 
     return wrap(w, h, "".join(b))
 
@@ -511,51 +512,36 @@ with open("assets/footer.svg", "w") as f:
 
 cards = [
     ("aerograph", "QUEST 01 · MAIN STORY", "SOLO", "AEROGRAPH",
-     ["PHYSICS-INFORMED SPATIO-TEMPORAL GNN (WINDSTGNN) IN PURE PYTORCH.",
-      "OPENAQ V3 + OPEN-METEO INGESTION, FASTAPI + MAPLIBRE 3D UI."],
-     "-38.2% MAE · R2=0.879", "PYTORCH · FASTAPI · MAPLIBRE", GOLD, SPRITE_GLOBE, 980, 196),
+     "PHYSICS-INFORMED SPATIO-TEMPORAL GNN (WINDSTGNN) + MAPLIBRE 3D UI.",
+     "-38.2% MAE · R2=0.879", "PYTORCH · FASTAPI · MAPLIBRE", GOLD, SPRITE_GLOBE),
 
     ("idkfa", "QUEST 02", "TEAM", "IDKFA",
-     ["1.9M-PARAM EGOMAP RECURRENT POLICY",
-      "WITH TRUNCATED-BPTT PPO OVER 2.5M",
-      "VIZDOOM STEPS & 16-SLOT MEMORY."],
-     "8.09 MS/STEP", "PYTORCH · RL · DOOM", CYAN, SPRITE_DOOM, 490, 212),
+     "1.9M-PARAM EGOMAP RECURRENT PPO AGENT ON VIZDOOM (16-SLOT MEMORY).",
+     "8.09 MS/STEP · CPU", "PYTORCH · RL · DOOM", CYAN, SPRITE_DOOM),
 
     ("splic", "QUEST 03", "TEAM", "SPLIC STUDIO",
-     ["INDIC SHORT-FORM AUTO-EDITOR USING",
-      "SARVAM SAARAS V4 STT, U2NET STICKERS",
-      "& IN-BROWSER WEBCODECS MP4 EXPORT."],
-     "WEBCODECS MP4", "NEXT.JS · SARVAM · ONNX", CYAN, SPRITE_REEL, 490, 212),
+     "INDIC SHORT-FORM AUTO-EDITOR: SARVAM STT, U2NET & WEBCODECS MP4.",
+     "IN-BROWSER RENDER", "NEXT.JS · SARVAM · ONNX", CYAN, SPRITE_REEL),
 
     ("attendmate", "QUEST 04", "DUO", "ATTENDMATE 2.0",
-     ["OFFLINE-FIRST FLUTTER ATTENDANCE &",
-      "BUNK ENGINE WITH 25M GEOFENCING,",
-      "CALENDAR SYNC & SQLITE BACKUPS."],
-     "42 STARS · 32 REL", "FLUTTER · SQLITE", ROSE, SPRITE_HEART, 490, 212),
+     "OFFLINE-FIRST FLUTTER ATTENDANCE ENGINE WITH 25M GEOFENCING & SQLITE.",
+     "42 STARS · 32 REL", "FLUTTER · SQLITE · MAPS", ROSE, SPRITE_HEART),
 
     ("kelsa", "QUEST 05", "SOLO", "KELSA.AI",
-     ["SELF-HOSTED CAREER COPILOT TRACKING",
-      "SKILLS, APPLICATIONS & RESUME",
-      "CRITIQUES WITH LOCAL JSON SESSIONS."],
-     "SELF-HOSTED", "FASTAPI · PYTHON", SAGE, SPRITE_BOT, 490, 212),
+     "SELF-HOSTED CAREER COPILOT TRACKING SKILLS, APPS & RESUME CRITIQUES.",
+     "LOCAL-FIRST JSON", "FASTAPI · PYTHON", SAGE, SPRITE_BOT),
 
     ("whyfi", "QUEST 06", "SOLO", "WHY.FI",
-     ["WEBCAM EMOTION-MIMIC ARCADE GAME:",
-      "MATCH TARGET EXPRESSIONS LIVE VIA",
-      "MEDIAPIPE OVER FASTAPI WEBSOCKETS."],
-     "REAL-TIME CV", "FASTAPI · REACT · WS", SAGE, SPRITE_ARCADE, 490, 212),
+     "WEBCAM EMOTION-MIMIC ARCADE GAME USING MEDIAPIPE OVER WEBSOCKETS.",
+     "REAL-TIME CV", "FASTAPI · REACT · WS", SAGE, SPRITE_ARCADE),
+
+    ("side", "SIDE QUESTS · BENCH", "CLASSIFIED", "SIGNAL + GLOVE",
+     "SIGN-LANGUAGE FLEX GLOVE + OFF-GRID C LORA MESH (BENCH PROTOTYPES).",
+     "NOT OPEN-SOURCED", "IOT · LORA · C", SLATE, SPRITE_CHIP),
 ]
 
-for fn, num, kind, title, lines, stat, tags, c, spr, w, h in cards:
+for fn, num, kind, title, line, stat, tags, c, spr in cards:
     with open(f"assets/q-{fn}.svg", "w") as f:
-        f.write(card(num, kind, title, lines, stat, tags, c, spr, w, h))
-
-with open("assets/q-side.svg", "w") as f:
-    f.write(card(
-        "SIDE QUESTS · BENCH", "CLASSIFIED", "SIGNAL + GLOVE",
-        ["SIGN-LANGUAGE-GLOVE: MULTI-CHANNEL FLEX SENSORS + ML TRANSLATING ASL.",
-         "LORA-MESH-COMM: OFF-GRID PEER-TO-PEER PACKET ROUTING IN C."],
-        "NOT OPEN-SOURCED", "IOT · LORA · C", SLATE, SPRITE_CHIP, 980, 196
-    ))
+        f.write(card(num, kind, title, line, stat, tags, c, spr))
 
 print("Generated muted monochrome pixel-art SVGs in assets/")

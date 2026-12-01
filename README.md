@@ -23,24 +23,20 @@ QUEST     Shipping models that touch the real world: sensors, maps, agents
 
 ## ▌ LORE
 
-I'm a story-driven-games person. What pulls me in is **world-building, progression, immersion and obsessive detail**, and I chase the same four things in what I build. A model should feel like it belongs to a world: the data is the terrain, the training run is the grind, and the interface is the HUD that makes it legible.
+I'm a story-driven-games person. What hooks me is **world-building, progression, immersion, and obsessive detail**—and I approach every engineering problem the same way.
 
-That's why I train a Doom agent and call it `IDKFA`, and why my air-quality model gets a 3D map instead of a CSV.
+Before writing code, I map the terrain: understand the real-world constraints, instrument the signals, and build tight feedback loops where every iteration compounds. Whether it's a training loop, a backend pipeline, or a hardware prototype, the goal is the same—turn complex systems into something responsive, legible, and built to last.
 
 ## ▌ QUEST LOG
 
 <div align="center">
 
 <a href="https://github.com/Darkcoder-droid/aerograph"><img src="assets/q-aerograph.svg" alt="AeroGraph: physics-informed spatio-temporal GNN for air quality, solo build" width="100%"></a>
-
-<a href="https://github.com/YTFL/IDKFA"><img src="assets/q-idkfa.svg" alt="IDKFA: recurrent PPO agent for ViZDoom" width="49%"></a>
-<a href="https://github.com/YTFL/Splic-Studio"><img src="assets/q-splic.svg" alt="Splic Studio: Indic short-form auto-editor" width="49%"></a>
-
-<a href="https://github.com/YTFL/AttendMate-Bunk-Calculator-Attendance-Tracker"><img src="assets/q-attendmate.svg" alt="AttendMate 2.0: Flutter attendance and bunk calculator" width="49%"></a>
-<a href="https://github.com/Darkcoder-droid/kelsa.ai"><img src="assets/q-kelsa.svg" alt="kelsa.ai: self-hosted career copilot" width="49%"></a>
-
-<a href="https://github.com/Darkcoder-droid/why.fi"><img src="assets/q-whyfi.svg" alt="why.fi: webcam emotion-mimic arcade game" width="49%"></a>
-
+<a href="https://github.com/YTFL/IDKFA"><img src="assets/q-idkfa.svg" alt="IDKFA: recurrent PPO agent for ViZDoom" width="100%"></a>
+<a href="https://github.com/YTFL/Splic-Studio"><img src="assets/q-splic.svg" alt="Splic Studio: Indic short-form auto-editor" width="100%"></a>
+<a href="https://github.com/YTFL/AttendMate-Bunk-Calculator-Attendance-Tracker"><img src="assets/q-attendmate.svg" alt="AttendMate 2.0: Flutter attendance and bunk calculator" width="100%"></a>
+<a href="https://github.com/Darkcoder-droid/kelsa.ai"><img src="assets/q-kelsa.svg" alt="kelsa.ai: self-hosted career copilot" width="100%"></a>
+<a href="https://github.com/Darkcoder-droid/why.fi"><img src="assets/q-whyfi.svg" alt="why.fi: webcam emotion-mimic arcade game" width="100%"></a>
 <img src="assets/q-side.svg" alt="Side quests: sign-language glove and LoRa mesh, not open-sourced" width="100%">
 
 </div>
@@ -60,6 +56,16 @@ That's why I train a Doom agent and call it `IDKFA`, and why my air-quality mode
 | **Frontend** | `Next.js` · `React` · `TypeScript` · `Flutter` / `Dart` · MapLibre (WebGL) · WebCodecs |
 | **Low level** | `C` · LoRa · flex sensors · embedded prototypes |
 | **Ops** | macOS · Windows / WSL · Docker · Git |
+
+## ▌ CONTRIBUTION LOG
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Darkcoder-droid/Darkcoder-droid/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Darkcoder-droid/Darkcoder-droid/output/github-snake.svg" />
+  <img alt="GitHub contribution snake" src="https://raw.githubusercontent.com/Darkcoder-droid/Darkcoder-droid/output/github-snake-dark.svg" width="100%" />
+</picture>
+</div>
 
 <br>
 
