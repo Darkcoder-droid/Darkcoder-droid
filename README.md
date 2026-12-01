@@ -4,11 +4,11 @@
 
 <br>
 
-<a href="https://github.com/Darkcoder-droid"><img src="assets/btn-github.svg" alt="GitHub" height="38"></a>&nbsp;
-<a href="https://portfolio.shashankkontikal.workers.dev/"><img src="assets/btn-portfolio.svg" alt="Portfolio" height="38"></a>&nbsp;
-<a href="https://linkedin.com/in/ShashankKontikal"><img src="assets/btn-linkedin.svg" alt="LinkedIn" height="38"></a>&nbsp;
-<a href="https://instagram.com/maybeshashank"><img src="assets/btn-instagram.svg" alt="Instagram" height="38"></a>&nbsp;
-<a href="mailto:shashankkontikal07@gmail.com"><img src="assets/btn-email.svg" alt="Email" height="38"></a>
+<a href="https://github.com/Darkcoder-droid"><img src="assets/btn-github.svg" alt="GitHub" height="30"></a>&nbsp;
+<a href="https://portfolio.shashankkontikal.workers.dev/"><img src="assets/btn-portfolio.svg" alt="Portfolio" height="30"></a>&nbsp;
+<a href="https://linkedin.com/in/ShashankKontikal"><img src="assets/btn-linkedin.svg" alt="LinkedIn" height="30"></a>&nbsp;
+<a href="https://instagram.com/maybeshashank"><img src="assets/btn-instagram.svg" alt="Instagram" height="30"></a>&nbsp;
+<a href="mailto:shashankkontikal07@gmail.com"><img src="assets/btn-email.svg" alt="Email" height="30"></a>
 
 </div>
 
@@ -53,12 +53,9 @@ Before writing code, I map the terrain: understand the real-world constraints, i
 
 ## ▌ TECH STACK
 
-| Category | Stack |
-| :-- | :-- |
-| **Languages** | `Python` · `C++` · `C` · `TypeScript` · `JavaScript` · `HTML` · `Dart` |
-| **App & Web** | `Flutter` · `React` · `Next.js` · `Node.js` · `FastAPI` · `MapLibre` |
-| **ML & Vision** | `PyTorch` · `scikit-learn` · `GNNs` · `Recurrent PPO` · `ViZDoom` · `MediaPipe` · `U2Net` |
-| **Data & Infra** | `Firebase` · `SQLite` · `Docker` · `Git` · `WebSockets` · `Linux / WSL` |
+<div align="center">
+<img src="assets/stack.svg" alt="Tech stack: Python, C++, TypeScript, JavaScript, HTML, Flutter, Node.js, React, Next.js, PyTorch, FastAPI, Firebase, Docker, Git, SQLite, Linux" width="100%">
+</div>
 
 ## ▌ CONTRIBUTION LOG
 

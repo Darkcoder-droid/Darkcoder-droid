@@ -350,8 +350,235 @@ SPRITE_CARTRIDGE = [
 ]
 
 
+# Tech Stack Pixel Sprites (12x12)
+SPRITE_PY = [
+    "...SSSSSS...",
+    "..SWWWWWWS..",
+    "..SWBWWWWWS.",
+    "..SSSSSSSS..",
+    "SSSSDDDDDDDD",
+    "SWWWDDDDAAAD",
+    "SWWWDDDDAAAD",
+    "SSSSDDDDAAAD",
+    "....AAAAAAAA",
+    "....AAAABAA.",
+    "....AAAAAAA.",
+    "............",
+]
+
+SPRITE_CPP = [
+    "............",
+    "..SSSS......",
+    ".SWWWWS.....",
+    ".SW.........",
+    ".SW....A..A.",
+    ".SW...AA.AAA",
+    ".SW....A..A.",
+    ".SWWWWS.....",
+    "..SSSS......",
+    "............",
+    "............",
+    "............",
+]
+
+SPRITE_TS = [
+    ".SSSSSSSSSS.",
+    "SWWWWWWWWWWS",
+    "SWWWWWWWWWWS",
+    "SWBBBBWWBBWS",
+    "SWWBBWWBWWWS",
+    "SWWBBWWBBWWS",
+    "SWWBBWWWBBWS",
+    "SWWBBWWBBWWS",
+    "SWWWWWWWWWWS",
+    "SWWAAAAAABWS",
+    ".SSSSSSSSSS.",
+    "............",
+]
+
+SPRITE_JS = [
+    ".SSSSSSSSSS.",
+    "SWWWWWWWWWWS",
+    "SWWWWWWWWWWS",
+    "SWWWBBWWBBWS",
+    "SWWWBBWBWWWS",
+    "SWWWBBWBBWWS",
+    "SWBBBBWWBBWS",
+    "SWWBBWWBBWWS",
+    "SWWWWWWWWWWS",
+    "SWWAAAAAABWS",
+    ".SSSSSSSSSS.",
+    "............",
+]
+
+SPRITE_HTML = [
+    ".SSSSSSSSSS.",
+    ".SWWWWWWWWS.",
+    ".SWW.WW.WWS.",
+    ".SW.W..W.WS.",
+    ".S.W....W.S.",
+    ".S.W....W.S.",
+    ".SW.W..W.WS.",
+    ".SWW.WW.WWS.",
+    "..SWWWWWWS..",
+    "...SSAAAS...",
+    ".....SS.....",
+    "............",
+]
+
+SPRITE_FLUTTER = [
+    "......WWWW..",
+    ".....WWWW...",
+    "....WWWW....",
+    "...WWWW.....",
+    "..WWWW..AA..",
+    ".WWWW..AAA..",
+    "..WW..AAA...",
+    ".....AAA....",
+    "......AAA...",
+    ".......AAA..",
+    "........AA..",
+    "............",
+]
+
+SPRITE_NODE = [
+    ".....SS.....",
+    "...SSWWSS...",
+    ".SSWWWWWWSS.",
+    ".SWDDDDDDWS.",
+    ".SWDAAAADWS.",
+    ".SWDAWWADWS.",
+    ".SWDAAAADWS.",
+    ".SWDDDDDDWS.",
+    ".SSWWWWWWSS.",
+    "...SSWWSS...",
+    ".....SS.....",
+    "............",
+]
+
+SPRITE_REACT = [
+    "....S..S....",
+    "..SS.WW.SS..",
+    ".S..W..W..S.",
+    ".S.W....W.S.",
+    "..S..AA..S..",
+    "..S..AA..S..",
+    ".S.W....W.S.",
+    ".S..W..W..S.",
+    "..SS.WW.SS..",
+    "....S..S....",
+    "............",
+    "............",
+]
+
+SPRITE_PYTORCH = [
+    "......AA....",
+    ".......AA...",
+    "....SS......",
+    "..SSWWSS....",
+    ".SWW..WWS...",
+    ".SW....WS...",
+    ".SW....WS...",
+    ".SWW..WWS...",
+    "..SSWWSS....",
+    "....SS......",
+    "............",
+    "............",
+]
+
+SPRITE_FASTAPI = [
+    "...SSSSSS...",
+    "..SWWWWWWS..",
+    ".SWWWAAWWWS.",
+    ".SWWAAAWWWS.",
+    "SWWAAAAWWWWS",
+    "SWWWAAWWWWWS",
+    "SWWWWAAWWWWS",
+    ".SWWAAAWWWS.",
+    ".SWWAAWWWWS.",
+    "..SWWWWWWS..",
+    "...SSSSSS...",
+    "............",
+]
+
+SPRITE_FIREBASE = [
+    ".......AA...",
+    "..SS..AAA...",
+    ".SWW..AAAA..",
+    ".SWWS.AAAA..",
+    ".SWWWSAWWAS.",
+    ".SWWWWAWWWS.",
+    ".SWWWWWWWWS.",
+    "..SWWWWWWS..",
+    "...SWWWWS...",
+    "....SSSS....",
+    "............",
+    "............",
+]
+
+SPRITE_DOCKER = [
+    "....AA.AA...",
+    "..AA.AA.AA..",
+    "..SSSSSSSS..",
+    ".SWWWWWWWWS.",
+    "SWWBWWWWWWWS",
+    "SWWWWWWWWWWS",
+    "SWWWWWWWWWWS",
+    ".SWWWWWWWWS.",
+    "..SSSSSSSS..",
+    "............",
+    "............",
+    "............",
+]
+
+SPRITE_GIT = [
+    ".....AA.....",
+    "....AAAA....",
+    ".....AA.....",
+    ".....WW.SS..",
+    ".....WW.SS..",
+    ".....WWWW...",
+    ".....WW.....",
+    ".....WW.....",
+    "....AAAA....",
+    ".....AA.....",
+    "............",
+    "............",
+]
+
+SPRITE_SQLITE = [
+    "..SSSSSSSS..",
+    ".SWWWWWWWWS.",
+    "..SSSSSSSS..",
+    ".SDDDDDDDDS.",
+    ".SDWDDDDDDS.",
+    "..SSSSSSSS..",
+    ".SDDDDDDDDS.",
+    ".SDADDDDDDS.",
+    "..SSSSSSSS..",
+    ".SDDDDDDDDS.",
+    "..SSSSSSSS..",
+    "............",
+]
+
+SPRITE_LINUX = [
+    "SSSSSSSSSSSS",
+    "SDDDDDDDDDDS",
+    "SDW......DDS",
+    "SD.W.....DDS",
+    "SD..W....DDS",
+    "SD.W.....DDS",
+    "SDW..AAAADDS",
+    "SDDDDDDDDDDS",
+    "SSSSSSSSSSSS",
+    "............",
+    "............",
+    "............",
+]
+
+
 # ---------------- MENU BUTTON ----------------
-def menu_button(label, accent, w=186, h=42):
+def menu_button(label, accent, w=156, h=34):
     b = [f'<rect width="{w}" height="{h}" fill="{BG}"/>']
     # Tactile 16-bit button frame with bottom bevel
     b.append(f'<rect x="2" y="0" width="{w - 4}" height="{h}" fill="{BORDER}"/>')
@@ -365,8 +592,9 @@ def menu_button(label, accent, w=186, h=42):
     # Centered "> LABEL" text
     tw = text_width(label, scale=2)
     tx = (w - tw) // 2 + 8
-    b.append(px_text(">", tx - 16, 13, scale=2, color=accent))
-    b.append(px_text(label, tx, 13, scale=2, color=TEXT))
+    assert tx - 14 >= 10, f"Button label too wide: {label}"
+    b.append(px_text(">", tx - 14, 10, scale=2, color=accent))
+    b.append(px_text(label, tx, 10, scale=2, color=TEXT))
 
     return wrap(w, h, "".join(b))
 
@@ -501,6 +729,61 @@ def loadout():
     return wrap(W, H, "".join(b))
 
 
+# ---------------- TECH STACK ----------------
+def stack():
+    W, H = 1000, 312
+    b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    b.append(hud_frame(4, 4, W - 8, H - 8, accent=GOLD, fill=PANEL))
+
+    groups = [
+        ("LANGUAGES", GOLD, [
+            ("PYTHON", SPRITE_PY),
+            ("C / C++", SPRITE_CPP),
+            ("TYPESCRIPT", SPRITE_TS),
+            ("JAVASCRIPT", SPRITE_JS),
+            ("HTML", SPRITE_HTML),
+        ]),
+        ("APP & ML", CYAN, [
+            ("FLUTTER", SPRITE_FLUTTER),
+            ("NODE.JS", SPRITE_NODE),
+            ("REACT/NEXT", SPRITE_REACT),
+            ("PYTORCH", SPRITE_PYTORCH),
+            ("FASTAPI", SPRITE_FASTAPI),
+        ]),
+        ("DATA & OPS", SAGE, [
+            ("FIREBASE", SPRITE_FIREBASE),
+            ("DOCKER", SPRITE_DOCKER),
+            ("GIT", SPRITE_GIT),
+            ("SQLITE", SPRITE_SQLITE),
+            ("LINUX/WSL", SPRITE_LINUX),
+        ]),
+    ]
+
+    tile_w = 180
+    tile_h = 58
+    gap = 12
+    for row_idx, (cat, accent, items) in enumerate(groups):
+        ry = 20 + row_idx * 94
+        # Category header + hairline
+        b.append(f'<rect x="26" y="{ry + 2}" width="6" height="10" fill="{accent}"/>')
+        b.append(px_text(cat, 40, ry, scale=2, color=MUTED))
+        hdr_end = 40 + text_width(cat, scale=2) + 12
+        b.append(hairline(hdr_end, ry + 6, W - 26 - hdr_end))
+
+        # 5 Uniform Pixelated Tech Tiles
+        ty = ry + 22
+        for col_idx, (label, spr) in enumerate(items):
+            tx = 26 + col_idx * (tile_w + gap)
+            b.append(f'<rect x="{tx}" y="{ty}" width="{tile_w}" height="{tile_h}" fill="{PANEL2}"/>')
+            b.append(f'<rect x="{tx}" y="{ty}" width="{tile_w}" height="2" fill="{LINE}"/>')
+            b.append(f'<rect x="{tx}" y="{ty}" width="3" height="{tile_h}" fill="{accent}"/>')
+            b.append(px_sprite(spr, sprite_palette(accent), tx + 11, ty + 11, scale=3))
+            assert text_width(label, scale=2) <= tile_w - 58, f"Stack label overflow: {label}"
+            b.append(px_text(label, tx + 54, ty + 22, scale=2, color=TEXT))
+
+    return wrap(W, H, "".join(b))
+
+
 # ---------------- FOOTER ----------------
 def footer():
     W, H = 1000, 104
@@ -528,6 +811,8 @@ with open("assets/hero.svg", "w") as f:
     f.write(hero())
 with open("assets/loadout.svg", "w") as f:
     f.write(loadout())
+with open("assets/stack.svg", "w") as f:
+    f.write(stack())
 with open("assets/footer.svg", "w") as f:
     f.write(footer())
 
