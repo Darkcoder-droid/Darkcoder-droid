@@ -70,5 +70,5 @@ Before writing code, I map the terrain: understand the real-world constraints, i
 <br>
 
 <div align="center">
-<img src="assets/footer.svg" alt="Press start to collaborate" width="100%">
+<a href="mailto:shashankkontikal07@gmail.com?subject=Let%27s%20Collaborate"><img src="assets/footer.svg" alt="Press start to collaborate" width="100%"></a>
 </div>
