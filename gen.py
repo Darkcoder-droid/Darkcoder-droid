@@ -350,6 +350,27 @@ SPRITE_CARTRIDGE = [
 ]
 
 
+# ---------------- MENU BUTTON ----------------
+def menu_button(label, accent, w=186, h=42):
+    b = [f'<rect width="{w}" height="{h}" fill="{BG}"/>']
+    # Tactile 16-bit button frame with bottom bevel
+    b.append(f'<rect x="2" y="0" width="{w - 4}" height="{h}" fill="{BORDER}"/>')
+    b.append(f'<rect x="0" y="2" width="{w}" height="{h - 4}" fill="{BORDER}"/>')
+    b.append(f'<rect x="2" y="2" width="{w - 4}" height="{h - 6}" fill="{LINE}"/>')
+    b.append(f'<rect x="4" y="4" width="{w - 8}" height="{h - 10}" fill="{PANEL2}"/>')
+    # Top highlight & left accent pip
+    b.append(f'<rect x="4" y="4" width="{w - 8}" height="2" fill="{LINE_HI}"/>')
+    b.append(f'<rect x="4" y="4" width="4" height="{h - 10}" fill="{accent}"/>')
+
+    # Centered "> LABEL" text
+    tw = text_width(label, scale=2)
+    tx = (w - tw) // 2 + 8
+    b.append(px_text(">", tx - 16, 13, scale=2, color=accent))
+    b.append(px_text(label, tx, 13, scale=2, color=TEXT))
+
+    return wrap(w, h, "".join(b))
+
+
 # ---------------- HERO ----------------
 def hero():
     W, H = 1000, 224
@@ -543,5 +564,17 @@ cards = [
 for fn, num, kind, title, line, stat, tags, c, spr in cards:
     with open(f"assets/q-{fn}.svg", "w") as f:
         f.write(card(num, kind, title, line, stat, tags, c, spr))
+
+buttons = [
+    ("github", "GITHUB", SILVER),
+    ("portfolio", "PORTFOLIO", GOLD),
+    ("linkedin", "LINKEDIN", CYAN),
+    ("instagram", "INSTAGRAM", ROSE),
+    ("email", "EMAIL", SAGE),
+]
+
+for fn, label, accent in buttons:
+    with open(f"assets/btn-{fn}.svg", "w") as f:
+        f.write(menu_button(label, accent))
 
 print("Generated muted monochrome pixel-art SVGs in assets/")

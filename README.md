@@ -4,7 +4,11 @@
 
 <br>
 
-[**GitHub**](https://github.com/Darkcoder-droid) &nbsp;·&nbsp; [**Portfolio**](https://portfolio.shashankkontikal.workers.dev/) &nbsp;·&nbsp; [**LinkedIn**](https://linkedin.com/in/ShashankKontikal) &nbsp;·&nbsp; [**Instagram**](https://instagram.com/maybeshashank) &nbsp;·&nbsp; [**Email**](mailto:shashankkontikal07@gmail.com)
+<a href="https://github.com/Darkcoder-droid"><img src="assets/btn-github.svg" alt="GitHub" height="38"></a>&nbsp;
+<a href="https://portfolio.shashankkontikal.workers.dev/"><img src="assets/btn-portfolio.svg" alt="Portfolio" height="38"></a>&nbsp;
+<a href="https://linkedin.com/in/ShashankKontikal"><img src="assets/btn-linkedin.svg" alt="LinkedIn" height="38"></a>&nbsp;
+<a href="https://instagram.com/maybeshashank"><img src="assets/btn-instagram.svg" alt="Instagram" height="38"></a>&nbsp;
+<a href="mailto:shashankkontikal07@gmail.com"><img src="assets/btn-email.svg" alt="Email" height="38"></a>
 
 </div>
 
@@ -47,15 +51,14 @@ Before writing code, I map the terrain: understand the real-world constraints, i
 <img src="assets/loadout.svg" alt="Two compute nodes: MacBook Pro M1 Pro and Legion Y740 RTX 2070" width="100%">
 </div>
 
-<br>
+## ▌ TECH STACK
 
-| Slot | Items |
+| Category | Stack |
 | :-- | :-- |
-| **Models** | `PyTorch` · `scikit-learn` · custom GNNs · Recurrent PPO · ViZDoom · MediaPipe · U2Net |
-| **Backend** | `Python` · `FastAPI` · WebSockets · SQLite · Firebase |
-| **Frontend** | `Next.js` · `React` · `TypeScript` · `Flutter` / `Dart` · MapLibre (WebGL) · WebCodecs |
-| **Low level** | `C` · LoRa · flex sensors · embedded prototypes |
-| **Ops** | macOS · Windows / WSL · Docker · Git |
+| **Languages** | `Python` · `C++` · `C` · `TypeScript` · `JavaScript` · `HTML` · `Dart` |
+| **App & Web** | `Flutter` · `React` · `Next.js` · `Node.js` · `FastAPI` · `MapLibre` |
+| **ML & Vision** | `PyTorch` · `scikit-learn` · `GNNs` · `Recurrent PPO` · `ViZDoom` · `MediaPipe` · `U2Net` |
+| **Data & Infra** | `Firebase` · `SQLite` · `Docker` · `Git` · `WebSockets` · `Linux / WSL` |
 
 ## ▌ CONTRIBUTION LOG
 
